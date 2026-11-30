@@ -50,10 +50,32 @@ function render() {
 }
 
 // ===== Lab 14 · HU1: eliminar con delegación de eventos =====
+// ===== Lab 16 · HU1: modal de confirmación propio =====
+const modal = document.getElementById("modal");
+let accionPendiente = null;     // qué ejecutar si el usuario acepta
+
+function pedirConfirmacion(mensaje, accion) {
+  document.getElementById("modal-texto").textContent = mensaje;
+  accionPendiente = accion;
+  modal.classList.remove("hidden");     // mostrar
+}
+
+document.getElementById("modal-cancelar").addEventListener("click", function () {
+  modal.classList.add("hidden");        // ocultar, sin hacer nada
+  accionPendiente = null;
+});
+
+document.getElementById("modal-confirmar").addEventListener("click", function () {
+  if (accionPendiente) accionPendiente();   // ejecuta la acción guardada
+  modal.classList.add("hidden");
+  accionPendiente = null;
+});
+
 function eliminarPlantilla(id) {
-  if (!confirm("¿Eliminar esta plantilla?")) return;   // Logro 3: aviso simple antes de borrar
-  state.plantillas = state.plantillas.filter(plantilla => plantilla.id !== id);  // sin mutar: filtra
-  render();
+  pedirConfirmacion("¿Eliminar esta plantilla?", function () {
+    state.plantillas = state.plantillas.filter(plantilla => plantilla.id !== id);  // sin mutar: filtra
+    render();
+  });
 }
 
 // ===== Lab 14 · HU2: editar (mismo listener de la lista) =====
@@ -195,9 +217,12 @@ document.getElementById("btn-copiar").addEventListener("click", function () {
 });
 
 // ===== Lab 15 · HU4: vaciar la colección =====
-document.getElementById("btn-vaciar").addEventListener("click", function () {
-  state.plantillas = [];
-  render();     // render → guardar(); como no queda nada, se borra la clave
+const btnVaciar = document.getElementById("btn-vaciar");
+btnVaciar.addEventListener("click", function () {
+  pedirConfirmacion("Esto borrará TODAS tus plantillas. ¿Continuar?", function () {
+    state.plantillas = [];
+    render();     // render → guardar(); como queda vacío, guardar() borra la clave
+  });
 });
 
 // Logro 1: exportar a la consola
