@@ -4,6 +4,41 @@ Gestor de plantillas de mensajes para WhatsApp (Bootcamp · Módulo 4). Creas pl
 
 🔗 Sitio: https://naaria.github.io/whatsapp-templates/
 
+## ¿Qué hace la app?
+
+- **Crear** plantillas con título, mensaje y hashtag (los textos se limpian y el hashtag se normaliza a `#minusculas`).
+- **Editar** y **eliminar** (con un modal de confirmación propio).
+- **Filtrar** por hashtag y **ordenar** por fecha o por título.
+- **Estadísticas**: total, conteo por hashtag y el más usado.
+- **Generar** el mensaje final reemplazando `{nombre}` y `{producto}`, y **copiarlo**.
+- **Persistencia** automática en `localStorage`: al recargar, todo sigue ahí (hasta el filtro).
+
+## Arquitectura modular (ESM)
+
+```
+whatsapp-templates/
+├── index.html            ← un solo <script type="module" src="js/app.js">
+└── js/
+    ├── app.js            ← arranque: carga lo guardado y llama render()
+    ├── state.js          ← estado + lógica pura (filtrar, ordenar, contar, normalizar)
+    ├── storage.js        ← lo único que toca localStorage (guardar / cargar)
+    ├── ui.js             ← todo el DOM: render() y los listeners
+    └── models/
+        └── Template.js   ← class Template
+```
+
+| Archivo | Exporta | Responsabilidad |
+|---------|---------|-----------------|
+| `models/Template.js` | `Template` | Qué es una plantilla |
+| `state.js` | `state`, `plantillasVisibles`, `contarPorHashtag`, `normalizarHashtag`, … | Los datos y los cálculos. No toca DOM ni `localStorage` |
+| `storage.js` | `CLAVE`, `CLAVE_FILTRO`, `guardar`, `cargar` | Persistir y recuperar |
+| `ui.js` | `render` | Dibujar el estado y atender al usuario |
+| `app.js` | — | Solo importa y arranca |
+
+Cada archivo dice qué comparte con `export` y trae lo que necesita con `import`. Así no hay variables globales ni importa el orden de los `<script>`: los `import` arman el rompecabezas. (Los módulos necesitan servidor: Live Server o `python3 -m http.server`, no `file://`. En GitHub Pages funcionan directo.)
+
+**El flujo siempre es el mismo:** el usuario hace algo → cambia `state` → se llama `render()` → `render()` redibuja y llama `guardar()`.
+
 ## Lab 13 · Modelado de datos y manipulación de texto
 
 ### La clase `Template`
@@ -75,7 +110,7 @@ El buscador guarda el texto en `state.filtro` y `plantillasVisibles()` devuelve 
 
 ## Lab 15 · JSON y LocalStorage
 
-Toda la persistencia vive en `js/persistence.js`.
+Toda la persistencia vivía en `js/persistence.js` (en el Lab 16 pasó a `js/storage.js`).
 
 ### Cómo guardo
 
@@ -103,3 +138,15 @@ Al abrir la app, `cargar()` lee el texto y lo reconstruye con `JSON.parse` (dese
 - ✅ Botón "Exportar (consola)": `JSON.stringify(state.plantillas, null, 2)` con sangría.
 - ✅ Contador persistente de aperturas en la clave `whatsapp-templates-aperturas`.
 - ✅ Al editar se guarda `editadaEl: new Date()` y la tarjeta muestra "✏️ Editada el …".
+
+## Lab 16 · Módulos ESM y cierre
+
+- **HU1 · Modal de confirmación propio:** `pedirConfirmacion(mensaje, accion)` guarda la función a ejecutar en `accionPendiente` y muestra el modal quitando la clase `hidden`. El mismo modal sirve para eliminar una plantilla o vaciar todo. "Cancelar" lo cierra sin hacer nada.
+- **HU2 · Estado vacío:** `render()` distingue "no hay plantillas" (📭 *¡Crea la primera!*) de "el filtro no encontró nada".
+- **HU3 · Módulos ESM:** ver [Arquitectura modular](#arquitectura-modular-esm). El indicador "Guardado ✓" pasó de `guardar()` a `render()`: `storage.js` solo persiste y la interfaz la toca `ui.js`.
+- **HU4 · Ordenar:** `ordenar()` en `state.js` copia la lista con `[...plantillas]` (porque `.sort()` muta) y la ordena con un comparador por fecha. `plantillasVisibles()` primero filtra y luego ordena, así el orden se mantiene al filtrar, agregar o editar.
+
+### Logros
+- ✅ El modal se cierra al hacer clic en el fondo oscuro (`evento.target === modal`).
+- ✅ Orden alfabético con `.localeCompare("es")` (respeta tildes: *Álamo* va antes que *bravo*).
+- ✅ Botón ✕ que limpia el buscador.

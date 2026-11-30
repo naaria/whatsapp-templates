@@ -11,6 +11,9 @@ export function agregarPlantilla(titulo, mensaje, hashtag) {
 // Ordena una copia: .sort() muta el array original
 function ordenar(plantillas) {
   const copia = [...plantillas];
+  if (state.orden === "titulo") {                                   // Logro 2: alfabético
+    return copia.sort((a, b) => a.titulo.localeCompare(b.titulo, "es", { sensitivity: "base" }));
+  }
   return state.orden === "antiguas"
     ? copia.sort((a, b) => new Date(a.fecha) - new Date(b.fecha))   // más antiguas primero
     : copia.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));  // más recientes primero

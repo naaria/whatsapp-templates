@@ -114,6 +114,11 @@ document.getElementById("modal-confirmar").addEventListener("click", function ()
   cerrarModal();
 });
 
+// Logro 1: cerrar al hacer clic en el fondo oscuro (no en el cuadro blanco)
+modal.addEventListener("click", function (evento) {
+  if (evento.target === modal) cerrarModal();
+});
+
 // ===== Eliminar y editar con delegación de eventos =====
 function eliminarPlantilla(id) {
   pedirConfirmacion("¿Eliminar esta plantilla?", function () {
@@ -176,6 +181,13 @@ form.addEventListener("submit", function (evento) {
 document.getElementById("buscador").addEventListener("input", function (evento) {
   state.filtro = evento.target.value;   // el filtro vive en el estado
   render();                             // mismo render, datos distintos
+});
+
+// Logro 3: ✕ limpia el filtro y vuelven todas
+document.getElementById("btn-limpiar-filtro").addEventListener("click", function () {
+  state.filtro = "";
+  document.getElementById("buscador").value = "";
+  render();
 });
 
 // ===== Ordenar =====

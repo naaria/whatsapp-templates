@@ -52,11 +52,16 @@
 
     <!-- Columna derecha: panel de estadísticas + grid de tarjetas (el JS las pinta) -->
     <div class="grid gap-4 content-start">
-      <input id="buscador" type="text" placeholder="Filtra por hashtag…"
-             class="w-full p-2 border border-slate-300 rounded-lg">
+      <div class="relative">
+        <input id="buscador" type="text" placeholder="Filtra por hashtag…"
+               class="w-full p-2 pr-9 border border-slate-300 rounded-lg">
+        <button id="btn-limpiar-filtro" type="button" title="Limpiar filtro"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700">✕</button>
+      </div>
       <select id="orden" class="w-full p-2 border border-slate-300 rounded-lg">
         <option value="recientes">Más recientes</option>
         <option value="antiguas">Más antiguas</option>
+        <option value="titulo">Por título (A–Z)</option>
       </select>
       <aside id="panel-stats" class="bg-slate-100 rounded-lg p-3"></aside>
       <ul id="listaPlantillas" class="grid gap-3 sm:grid-cols-2"></ul>
