@@ -49,6 +49,7 @@ function render() {
 
 // ===== Lab 14 · HU1: eliminar con delegación de eventos =====
 function eliminarPlantilla(id) {
+  if (!confirm("¿Eliminar esta plantilla?")) return;   // Logro 3: aviso simple antes de borrar
   state.plantillas = state.plantillas.filter(plantilla => plantilla.id !== id);  // sin mutar: filtra
   render();
 }
@@ -66,7 +67,23 @@ function cargarEnFormulario(id) {
   mensaje.value = plantilla.mensaje;
   hashtag.value = plantilla.hashtag;
   state.editandoId = id;          // recordamos que estamos editando, no creando
+  modoEdicion(true);
 }
+
+// Logro 1: cancelar edición
+const btnGuardar = document.getElementById("btn-guardar");
+const btnCancelar = document.getElementById("btn-cancelar");
+
+function modoEdicion(activo) {
+  btnGuardar.textContent = activo ? "Guardar cambios" : "Agregar plantilla";
+  btnCancelar.classList.toggle("hidden", !activo);
+}
+
+btnCancelar.addEventListener("click", function () {
+  form.reset();
+  state.editandoId = null;
+  modoEdicion(false);
+});
 
 // ===== Lab 14 · HU3: estadísticas con una función pura =====
 function contarPorHashtag(plantillas) {
@@ -82,6 +99,15 @@ function contarPorHashtag(plantillas) {
   return conteo;
 }
 
+// Logro 2: el hashtag con más plantillas (usa el resultado de contarPorHashtag)
+function hashtagMasUsado(conteo) {
+  let ganador = null;
+  for (const [hashtag, cantidad] of Object.entries(conteo)) {
+    if (ganador === null || cantidad > conteo[ganador]) ganador = hashtag;
+  }
+  return ganador;
+}
+
 function renderStats() {
   const total = state.plantillas.length;
   const porTag = contarPorHashtag(state.plantillas);
@@ -89,11 +115,13 @@ function renderStats() {
     .map(([hashtag, cantidad]) =>
       `<span class="text-xs bg-white border border-slate-200 px-2 py-0.5 rounded-full">${hashtag} · ${cantidad}</span>`)
     .join("");
+  const top = hashtagMasUsado(porTag);
   document.getElementById("panel-stats").innerHTML = `
     <div class="flex items-center gap-2 flex-wrap">
       <span class="text-sm font-semibold text-slate-700">${total} plantilla(s)</span>
       ${etiquetas}
-    </div>`;
+    </div>
+    ${top ? `<p class="text-xs text-slate-500 mt-2">🏆 Más usado: <strong>${top}</strong></p>` : ""}`;
 }
 
 // ===== Lab 14 · HU4: filtrar por hashtag =====
@@ -124,6 +152,7 @@ form.addEventListener("submit", function (evento) {
       plantilla.id === state.editandoId ? { ...plantilla, titulo: tituloTexto, mensaje: mensajeTexto, hashtag: normalizarHashtag(hashtag.value) } : plantilla
     );
     state.editandoId = null;
+    modoEdicion(false);
   } else {
     agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(hashtag.value));
   }
