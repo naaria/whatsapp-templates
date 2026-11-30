@@ -31,6 +31,7 @@ function render() {
         <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
       </div>
       <div class="flex gap-2 mt-3 pt-2 border-t border-slate-100">
+        <button class="btn-editar text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition" data-id="${plantilla.id}">Editar</button>
         <button class="btn-eliminar text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition" data-id="${plantilla.id}">Eliminar</button>
       </div>`;
     lista.appendChild(li);                     // 2. agrega un nodo por dato
@@ -44,12 +45,20 @@ function eliminarPlantilla(id) {
   render();
 }
 
+// ===== Lab 14 · HU2: editar (mismo listener de la lista) =====
 lista.addEventListener("click", function (evento) {
-  if (evento.target.classList.contains("btn-eliminar")) {     // ¿se hizo clic en un botón eliminar?
-    const id = evento.target.dataset.id;                      // lee el data-id
-    eliminarPlantilla(id);
-  }
+  const id = evento.target.dataset.id;                        // lee el data-id
+  if (evento.target.classList.contains("btn-eliminar")) eliminarPlantilla(id);
+  if (evento.target.classList.contains("btn-editar"))   cargarEnFormulario(id);
 });
+
+function cargarEnFormulario(id) {
+  const plantilla = state.plantillas.find(plantilla => plantilla.id === id);
+  titulo.value = plantilla.titulo;
+  mensaje.value = plantilla.mensaje;
+  hashtag.value = plantilla.hashtag;
+  state.editandoId = id;          // recordamos que estamos editando, no creando
+}
 
 // ===== HU3: limpiar y normalizar texto =====
 function normalizarHashtag(texto) {
@@ -68,7 +77,14 @@ form.addEventListener("submit", function (evento) {
     alert("Título y mensaje son obligatorios");
     return;
   }
-  agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(hashtag.value));
+  if (state.editandoId) {
+    state.plantillas = state.plantillas.map(plantilla =>     // actualiza solo esa, sin mutar
+      plantilla.id === state.editandoId ? { ...plantilla, titulo: tituloTexto, mensaje: mensajeTexto, hashtag: normalizarHashtag(hashtag.value) } : plantilla
+    );
+    state.editandoId = null;
+  } else {
+    agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(hashtag.value));
+  }
   render();
   form.reset();
 });
