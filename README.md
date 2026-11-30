@@ -72,3 +72,34 @@ El buscador guarda el texto en `state.filtro` y `plantillasVisibles()` devuelve 
 - ✅ Botón "Cancelar edición" (y el botón principal cambia a "Guardar cambios" mientras editas).
 - ✅ Hashtag más usado (🏆) calculado a partir de `contarPorHashtag`.
 - ✅ `confirm()` antes de eliminar.
+
+## Lab 15 · JSON y LocalStorage
+
+Toda la persistencia vive en `js/persistence.js`.
+
+### Cómo guardo
+
+`localStorage` solo guarda **texto**, y mi estado es un array de objetos. Por eso `guardar()` lo convierte con `JSON.stringify` (serializar) y lo guarda bajo la clave `whatsapp-templates`:
+
+```js
+state.plantillas.length === 0
+  ? localStorage.removeItem(CLAVE)                                   // vacío → borro la clave
+  : localStorage.setItem(CLAVE, JSON.stringify(state.plantillas));   // objeto → texto
+```
+
+`guardar()` se llama al final de `render()`. Como todo cambio (agregar, editar, eliminar, vaciar, filtrar) termina en `render()`, el guardado es automático, sin botón. El filtro (`state.filtro`) se guarda en otra clave, `whatsapp-templates-filtro`, y como ya es texto no necesita `stringify`.
+
+### Cómo cargo
+
+Al abrir la app, `cargar()` lee el texto y lo reconstruye con `JSON.parse` (deserializar). Si no hay nada guardado, devuelve `[]`. Después recupero el filtro, lo pongo en el buscador y llamo `render()`.
+
+**Ojo con las fechas:** JSON no guarda objetos `Date`, los convierte en texto. Por eso en `render()` uso `new Date(plantilla.fecha).toLocaleDateString("es-PE")`.
+
+### ¿Por qué `try/catch` al parsear?
+
+`JSON.parse` **lanza un error** si el texto no es JSON válido (por ejemplo, si alguien lo editó a mano en DevTools y quedó `[{titulo`). Sin `try/catch`, ese error detendría todo `app.js` y la pantalla quedaría rota. Con `try/catch`, si falla muestro un aviso en consola y arranco con la lista vacía: la app sigue usable.
+
+### Logros
+- ✅ Botón "Exportar (consola)": `JSON.stringify(state.plantillas, null, 2)` con sangría.
+- ✅ Contador persistente de aperturas en la clave `whatsapp-templates-aperturas`.
+- ✅ Al editar se guarda `editadaEl: new Date()` y la tarjeta muestra "✏️ Editada el …".

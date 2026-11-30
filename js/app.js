@@ -37,6 +37,7 @@ function render() {
         <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${plantilla.hashtag}</span>
         <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
       </div>
+      ${plantilla.editadaEl ? `<p class="text-xs text-slate-400 mt-1">✏️ Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</p>` : ""}
       <div class="flex gap-2 mt-3 pt-2 border-t border-slate-100">
         <button class="btn-editar text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition" data-id="${plantilla.id}">Editar</button>
         <button class="btn-eliminar text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition" data-id="${plantilla.id}">Eliminar</button>
@@ -150,7 +151,7 @@ form.addEventListener("submit", function (evento) {
   }
   if (state.editandoId) {
     state.plantillas = state.plantillas.map(plantilla =>     // actualiza solo esa, sin mutar
-      plantilla.id === state.editandoId ? { ...plantilla, titulo: tituloTexto, mensaje: mensajeTexto, hashtag: normalizarHashtag(hashtag.value) } : plantilla
+      plantilla.id === state.editandoId ? { ...plantilla, titulo: tituloTexto, mensaje: mensajeTexto, hashtag: normalizarHashtag(hashtag.value), editadaEl: new Date() } : plantilla
     );
     state.editandoId = null;
     modoEdicion(false);
@@ -199,8 +200,12 @@ document.getElementById("btn-vaciar").addEventListener("click", function () {
   render();     // render → guardar(); como no queda nada, se borra la clave
 });
 
+// Logro 1: exportar a la consola
+document.getElementById("btn-exportar").addEventListener("click", exportar);
+
 // ===== Lab 15 · HU2: al arrancar, recupera lo guardado =====
 state.plantillas = cargar();
 state.filtro = localStorage.getItem(CLAVE_FILTRO) ?? "";     // Lab 15 · HU5: recupera el filtro (o vacío)
 document.getElementById("buscador").value = state.filtro;    // muéstralo en el input
+document.getElementById("aperturas").textContent = `Abriste la app ${contarApertura()} vez/veces`;   // Logro 2
 render();
