@@ -62,3 +62,16 @@ export function generarMensajeFinal(plantilla, valorNombre = "", valorProducto =
     .replaceAll("{nombre}", valorNombre || "{nombre}")
     .replaceAll("{producto}", valorProducto || "{producto}");
 }
+
+// HU-B: limpia un número peruano → "51987654321", o null si no es válido
+export function normalizarTelefono(texto) {
+  const digitos = texto.replace(/\D/g, "");                       // quita espacios, guiones y "+"
+  if (digitos.length === 9 && digitos.startsWith("9")) return "51" + digitos;
+  if (digitos.length === 11 && digitos.startsWith("519")) return digitos;
+  return null;
+}
+
+// HU-B: arma el enlace de WhatsApp (sin número → WhatsApp te deja elegir el contacto)
+export function enlaceWhatsApp(telefono, mensaje) {
+  return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+}

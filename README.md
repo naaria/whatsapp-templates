@@ -167,3 +167,26 @@ Cada HU se hizo en su propia rama y se integró a `main` con un Pull Request.
 - La plantilla elegida no se pierde al agregar o editar otra (y si la editas, la vista previa muestra el cambio).
 
 **Implementación:** `actualizarVistaPrevia()` en `ui.js` escucha el evento `input` de los campos y `change` del `<select>`. `renderSelector()` recuerda la opción elegida antes de redibujar y vuelve a llamar a la vista previa, así siempre refleja el estado. `generarMensajeFinal()` (en `state.js`) usa `valor || "{nombre}"` para no borrar la variable cuando el campo está vacío.
+
+### HU-B: Enviar el mensaje por WhatsApp
+*Rama `feature/hu-enviar-whatsapp`*
+
+**Como** vendedor, **quiero** enviar el mensaje generado directo a WhatsApp, con o sin número, **para** no tener que copiar, abrir WhatsApp, buscar el chat y pegar.
+
+**Criterios de aceptación:**
+- Un botón "💬 Enviar por WhatsApp" abre WhatsApp (web o app) con el mensaje ya escrito.
+- Si escribo un celular peruano (9 dígitos que empiezan con 9, con o sin espacios, guiones o `+51`), se abre el chat de ese número. Si lo dejo vacío, WhatsApp me deja elegir el contacto.
+- Si el número es inválido, o si el mensaje aún tiene variables sin llenar (`{nombre}`), se muestra un error en rojo debajo del campo y no se envía nada. El error desaparece al corregir.
+- Los caracteres especiales (`#`, `&`, tildes, saltos de línea) llegan bien a WhatsApp.
+
+**Implementación:** dos funciones puras en `state.js`. `normalizarTelefono()` limpia el texto con `.replace(/\D/g, "")` y devuelve `"51987654321"` o `null`. `enlaceWhatsApp()` arma `https://wa.me/<número>?text=<mensaje>` usando `encodeURIComponent` para que los caracteres especiales no rompan el enlace. En `ui.js`, el botón valida (variables pendientes con `.match(/\{\w+\}/g)`, número válido) y solo entonces llama a `window.open`.
+
+## Decisiones técnicas clave
+
+1. **Una sola fuente de verdad + `render()`.** Todo vive en `state`. Ningún listener toca el DOM directamente: cambia el estado y llama a `render()`, que redibuja todo y guarda. Así la pantalla, las estadísticas, el selector y `localStorage` nunca se desincronizan.
+2. **Guardar dentro de `render()`.** Como todo cambio pasa por `render()`, poner `guardar()` ahí hace imposible olvidarse de persistir. Cuando la lista queda vacía uso `removeItem` en vez de guardar `[]`, para que el almacenamiento quede realmente limpio.
+3. **Delegación de eventos.** Un solo listener en `#listaPlantillas` con `data-id` en cada botón. Las tarjetas se recrean en cada `render()`, así que un listener por botón se perdería; el del padre funciona siempre.
+4. **Inmutabilidad.** Eliminar usa `filter`, editar usa `map` + spread (`{ ...plantilla }`) y ordenar copia con `[...]` antes de `.sort()`. Nunca modifico el array original "a escondidas".
+5. **Datos derivados con funciones puras.** `plantillasVisibles()`, `contarPorHashtag()`, `normalizarTelefono()`… reciben datos y devuelven un resultado, sin tocar el DOM. Son fáciles de probar y de explicar.
+6. **`try/catch` en `cargar()`.** Si `localStorage` tiene texto dañado, la app arranca vacía en vez de quedarse en blanco.
+7. **Módulos ESM con responsabilidades separadas.** `state.js` (datos y lógica) no sabe nada del DOM; `storage.js` es lo único que toca `localStorage`; `ui.js` es lo único que toca el DOM. Si mañana cambio `localStorage` por una API, solo toco `storage.js`.

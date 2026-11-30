@@ -8,6 +8,8 @@ import {
   hashtagMasUsado,
   normalizarHashtag,
   generarMensajeFinal,
+  normalizarTelefono,
+  enlaceWhatsApp,
 } from "./state.js";
 
 const form = document.getElementById("form-plantilla");
@@ -223,6 +225,37 @@ document.getElementById("btn-generar").addEventListener("click", actualizarVista
 document.getElementById("btn-copiar").addEventListener("click", function () {
   navigator.clipboard.writeText(salida.textContent);
 });
+
+// ===== HU-B: enviar por WhatsApp =====
+const inputTelefono = document.getElementById("telefono");
+const errorEnvio = document.getElementById("error-envio");
+
+function mostrarErrorEnvio(texto) {
+  errorEnvio.textContent = texto;
+  errorEnvio.classList.toggle("hidden", texto === "");
+  inputTelefono.classList.toggle("border-red-400", texto.startsWith("Número"));
+}
+
+document.getElementById("btn-whatsapp").addEventListener("click", function () {
+  const plantilla = state.plantillas[Number(selector.value)];
+  if (!plantilla) return mostrarErrorEnvio("Primero crea una plantilla.");
+
+  const mensajeFinal = salida.textContent;
+  const faltantes = mensajeFinal.match(/\{\w+\}/g);                // ¿quedó alguna {variable} sin llenar?
+  if (faltantes) return mostrarErrorEnvio(`Completa: ${[...new Set(faltantes)].join(", ")}`);
+
+  const textoTelefono = inputTelefono.value.trim();
+  let telefono = "";                                                  // vacío → WhatsApp te deja elegir el contacto
+  if (textoTelefono !== "") {
+    telefono = normalizarTelefono(textoTelefono);
+    if (!telefono) return mostrarErrorEnvio("Número inválido: escribe 9 dígitos que empiecen con 9 (ej. 987 654 321).");
+  }
+
+  mostrarErrorEnvio("");
+  window.open(enlaceWhatsApp(telefono, mensajeFinal), "_blank");
+});
+
+inputTelefono.addEventListener("input", () => mostrarErrorEnvio(""));   // al corregir, el error se va
 
 // ===== Barra de acciones: vaciar y exportar =====
 document.getElementById("btn-vaciar").addEventListener("click", function () {
