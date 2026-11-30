@@ -29,11 +29,27 @@ function render() {
       <div class="flex items-center justify-between mt-2">
         <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${plantilla.hashtag}</span>
         <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
+      </div>
+      <div class="flex gap-2 mt-3 pt-2 border-t border-slate-100">
+        <button class="btn-eliminar text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition" data-id="${plantilla.id}">Eliminar</button>
       </div>`;
     lista.appendChild(li);                     // 2. agrega un nodo por dato
   });
   renderSelector();                            // el <select> del generador siempre al día
 }
+
+// ===== Lab 14 · HU1: eliminar con delegación de eventos =====
+function eliminarPlantilla(id) {
+  state.plantillas = state.plantillas.filter(plantilla => plantilla.id !== id);  // sin mutar: filtra
+  render();
+}
+
+lista.addEventListener("click", function (evento) {
+  if (evento.target.classList.contains("btn-eliminar")) {     // ¿se hizo clic en un botón eliminar?
+    const id = evento.target.dataset.id;                      // lee el data-id
+    eliminarPlantilla(id);
+  }
+});
 
 // ===== HU3: limpiar y normalizar texto =====
 function normalizarHashtag(texto) {
