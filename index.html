@@ -77,8 +77,7 @@
     </div>
   </div>
 
-  <script src="js/models/Template.js"></script>
-  <script src="js/persistence.js"></script>   <!-- ← nuevo, antes de app.js -->
-  <script src="js/app.js"></script>
+  <!-- Un solo script: los import arman el resto (requiere servidor, no file://) -->
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
