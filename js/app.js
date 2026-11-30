@@ -24,7 +24,7 @@ function recortar(texto, maximo) {
 function render() {
   lista.innerHTML = "";                       // 1. limpia lo anterior
   plantillasVisibles().forEach(function (plantilla) {   // ← antes: state.plantillas.forEach
-    const fechaTexto = plantilla.fecha.toLocaleDateString("es-PE");   // Date → texto legible
+    const fechaTexto = new Date(plantilla.fecha).toLocaleDateString("es-PE");   // JSON guarda la fecha como texto → la reconstruimos
     const li = document.createElement("li");
     li.className = "bg-white p-4 rounded-lg shadow";
     li.innerHTML = `
@@ -192,3 +192,7 @@ document.getElementById("btn-generar").addEventListener("click", function () {
 document.getElementById("btn-copiar").addEventListener("click", function () {
   navigator.clipboard.writeText(salida.textContent);
 });
+
+// ===== Lab 15 · HU2: al arrancar, recupera lo guardado =====
+state.plantillas = cargar();
+render();
