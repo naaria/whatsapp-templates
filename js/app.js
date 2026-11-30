@@ -9,6 +9,11 @@ function agregarPlantilla(titulo, mensaje, hashtag) {
 // ===== HU2: estado → render =====
 const lista = document.getElementById("listaPlantillas");
 
+// Logro 2: recorta mensajes largos para que la rejilla quede pareja
+function recortar(texto, maximo) {
+  return texto.length > maximo ? texto.slice(0, maximo) + "…" : texto;
+}
+
 function render() {
   lista.innerHTML = "";                       // 1. limpia lo anterior
   state.plantillas.forEach(function (plantilla) {
@@ -20,8 +25,11 @@ function render() {
         <strong class="text-slate-800">${plantilla.titulo}</strong>
         <span class="text-xs text-slate-400 shrink-0">${fechaTexto}</span>
       </div>
-      <p class="text-sm text-slate-600 mt-1">${plantilla.mensaje}</p>
-      <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full mt-2">${plantilla.hashtag}</span>`;
+      <p class="text-sm text-slate-600 mt-1">${recortar(plantilla.mensaje, 60)}</p>
+      <div class="flex items-center justify-between mt-2">
+        <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${plantilla.hashtag}</span>
+        <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
+      </div>`;
     lista.appendChild(li);                     // 2. agrega un nodo por dato
   });
   renderSelector();                            // el <select> del generador siempre al día
@@ -50,8 +58,10 @@ form.addEventListener("submit", function (evento) {
 });
 
 // ===== HU4: generador de mensaje =====
-function generarMensajeFinal(plantilla, valorNombre) {
-  return plantilla.mensaje.replaceAll("{nombre}", valorNombre);
+function generarMensajeFinal(plantilla, valorNombre, valorProducto = "") {
+  return plantilla.mensaje
+    .replaceAll("{nombre}", valorNombre)
+    .replaceAll("{producto}", valorProducto);   // Logro 3: más variables encadenando replaceAll
 }
 
 const selector = document.getElementById("selector");
@@ -71,7 +81,8 @@ document.getElementById("btn-generar").addEventListener("click", function () {
     return;
   }
   const nombre = document.getElementById("valorNombre").value.trim();
-  salida.textContent = generarMensajeFinal(plantilla, nombre);
+  const producto = document.getElementById("valorProducto").value.trim();
+  salida.textContent = generarMensajeFinal(plantilla, nombre, producto);
 });
 
 document.getElementById("btn-copiar").addEventListener("click", function () {

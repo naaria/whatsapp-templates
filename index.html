@@ -17,7 +17,7 @@
       <form id="form-plantilla" class="bg-white p-4 rounded-xl shadow grid gap-2">
         <input id="titulo"  type="text" placeholder="Título"  class="p-2 border border-slate-300 rounded">
         <input id="hashtag" type="text" placeholder="hashtag" class="p-2 border border-slate-300 rounded">
-        <textarea id="mensaje" rows="3" placeholder="Mensaje (usa {nombre})" class="p-2 border border-slate-300 rounded"></textarea>
+        <textarea id="mensaje" rows="3" placeholder="Mensaje (usa {nombre} y {producto})" class="p-2 border border-slate-300 rounded"></textarea>
         <button class="bg-emerald-600 text-white py-2 rounded">Agregar plantilla</button>
       </form>
 
@@ -32,6 +32,11 @@
         <label class="grid gap-1 text-xs text-slate-500">
           Nombre real
           <input id="valorNombre" type="text" placeholder="ej. Ana" class="p-2 border border-slate-300 rounded text-slate-800">
+        </label>
+
+        <label class="grid gap-1 text-xs text-slate-500">
+          Producto (opcional)
+          <input id="valorProducto" type="text" placeholder="ej. zapatillas" class="p-2 border border-slate-300 rounded text-slate-800">
         </label>
 
         <button id="btn-generar" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded transition">Generar</button>
