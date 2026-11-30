@@ -24,6 +24,7 @@ function render() {
       <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full mt-2">${plantilla.hashtag}</span>`;
     lista.appendChild(li);                     // 2. agrega un nodo por dato
   });
+  renderSelector();                            // el <select> del generador siempre al día
 }
 
 // ===== HU3: limpiar y normalizar texto =====
@@ -46,4 +47,33 @@ form.addEventListener("submit", function (evento) {
   agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(hashtag.value));
   render();
   form.reset();
+});
+
+// ===== HU4: generador de mensaje =====
+function generarMensajeFinal(plantilla, valorNombre) {
+  return plantilla.mensaje.replaceAll("{nombre}", valorNombre);
+}
+
+const selector = document.getElementById("selector");
+
+function renderSelector() {
+  selector.innerHTML = state.plantillas
+    .map((plantilla, indice) => `<option value="${indice}">${plantilla.titulo}</option>`)   // value = posición en el array
+    .join("");
+}
+
+const salida = document.getElementById("mensaje-final");
+
+document.getElementById("btn-generar").addEventListener("click", function () {
+  const plantilla = state.plantillas[Number(selector.value)];   // la elegida en el select
+  if (!plantilla) {                                             // aún no hay plantillas
+    salida.textContent = "Primero crea una plantilla.";
+    return;
+  }
+  const nombre = document.getElementById("valorNombre").value.trim();
+  salida.textContent = generarMensajeFinal(plantilla, nombre);
+});
+
+document.getElementById("btn-copiar").addEventListener("click", function () {
+  navigator.clipboard.writeText(salida.textContent);
 });
