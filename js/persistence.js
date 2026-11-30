@@ -6,6 +6,12 @@ function guardar() {
 }
 
 function cargar() {
-  const guardado = localStorage.getItem(CLAVE);     // texto o null
-  return guardado ? JSON.parse(guardado) : [];      // si hay → parsea; si no → lista vacía
+  const guardado = localStorage.getItem(CLAVE);
+  if (!guardado) return [];
+  try {
+    return JSON.parse(guardado);          // intenta reconstruir
+  } catch (error) {
+    console.warn("Datos corruptos, empiezo de cero:", error);
+    return [];                            // si falla, no rompas: lista vacía
+  }
 }
