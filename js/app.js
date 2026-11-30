@@ -201,4 +201,6 @@ document.getElementById("btn-vaciar").addEventListener("click", function () {
 
 // ===== Lab 15 · HU2: al arrancar, recupera lo guardado =====
 state.plantillas = cargar();
+state.filtro = localStorage.getItem(CLAVE_FILTRO) ?? "";     // Lab 15 · HU5: recupera el filtro (o vacío)
+document.getElementById("buscador").value = state.filtro;    // muéstralo en el input
 render();
