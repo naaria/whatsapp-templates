@@ -9,6 +9,13 @@ function agregarPlantilla(titulo, mensaje, hashtag) {
 // ===== HU2: estado → render =====
 const lista = document.getElementById("listaPlantillas");
 
+// Lab 14 · HU4: qué plantillas mostrar según el filtro (dato derivado)
+function plantillasVisibles() {
+  const filtroTexto = (state.filtro ?? "").toLowerCase();
+  if (filtroTexto === "") return state.plantillas;
+  return state.plantillas.filter(plantilla => plantilla.hashtag.toLowerCase().includes(filtroTexto));
+}
+
 // Logro 2: recorta mensajes largos para que la rejilla quede pareja
 function recortar(texto, maximo) {
   return texto.length > maximo ? texto.slice(0, maximo) + "…" : texto;
@@ -16,7 +23,7 @@ function recortar(texto, maximo) {
 
 function render() {
   lista.innerHTML = "";                       // 1. limpia lo anterior
-  state.plantillas.forEach(function (plantilla) {
+  plantillasVisibles().forEach(function (plantilla) {   // ← antes: state.plantillas.forEach
     const fechaTexto = plantilla.fecha.toLocaleDateString("es-PE");   // Date → texto legible
     const li = document.createElement("li");
     li.className = "bg-white p-4 rounded-lg shadow";
@@ -88,6 +95,12 @@ function renderStats() {
       ${etiquetas}
     </div>`;
 }
+
+// ===== Lab 14 · HU4: filtrar por hashtag =====
+document.getElementById("buscador").addEventListener("input", function (evento) {
+  state.filtro = evento.target.value;   // el filtro vive en el estado
+  render();                             // mismo render, datos distintos
+});
 
 // ===== HU3: limpiar y normalizar texto =====
 function normalizarHashtag(texto) {
