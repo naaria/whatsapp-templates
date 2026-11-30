@@ -56,8 +56,9 @@ export function normalizarHashtag(texto) {
   return limpio.startsWith("#") ? limpio : "#" + limpio; // asegura el #
 }
 
-export function generarMensajeFinal(plantilla, valorNombre, valorProducto = "") {
+// Si un valor está vacío, la variable se queda visible ({nombre}) para que se note qué falta
+export function generarMensajeFinal(plantilla, valorNombre = "", valorProducto = "") {
   return plantilla.mensaje
-    .replaceAll("{nombre}", valorNombre)
-    .replaceAll("{producto}", valorProducto);
+    .replaceAll("{nombre}", valorNombre || "{nombre}")
+    .replaceAll("{producto}", valorProducto || "{producto}");
 }

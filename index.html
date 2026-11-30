@@ -41,11 +41,15 @@
         </label>
 
         <button id="btn-generar" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded transition">Generar</button>
+        <p class="text-xs text-slate-400 -mt-1">Vista previa en vivo: se actualiza mientras escribes.</p>
 
         <!-- Resultado: el mensaje final y el botón copiar -->
         <div class="bg-slate-50 border border-slate-200 rounded p-3 grid gap-2">
           <p id="mensaje-final" class="text-sm text-slate-700 whitespace-pre-wrap min-h-[1.5rem]"></p>
-          <button id="btn-copiar" class="justify-self-end text-xs text-emerald-700 hover:text-emerald-800">📋 Copiar</button>
+          <div class="flex items-center justify-between">
+            <span id="contador-final" class="text-xs text-slate-400"></span>
+            <button id="btn-copiar" class="text-xs text-emerald-700 hover:text-emerald-800">📋 Copiar</button>
+          </div>
         </div>
       </section>
     </div>

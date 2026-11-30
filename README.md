@@ -150,3 +150,20 @@ Al abrir la app, `cargar()` lee el texto y lo reconstruye con `JSON.parse` (dese
 - ✅ El modal se cierra al hacer clic en el fondo oscuro (`evento.target === modal`).
 - ✅ Orden alfabético con `.localeCompare("es")` (respeta tildes: *Álamo* va antes que *bravo*).
 - ✅ Botón ✕ que limpia el buscador.
+
+## Proyecto M4 · Historias de usuario propias
+
+Cada HU se hizo en su propia rama y se integró a `main` con un Pull Request.
+
+### HU-A: Vista previa del mensaje en tiempo real
+*Rama `feature/hu-vista-previa`*
+
+**Como** vendedor que usa WhatsApp, **quiero** ver el mensaje final mientras escribo el nombre y el producto, **para** revisarlo antes de copiarlo sin tener que pulsar "Generar" cada vez.
+
+**Criterios de aceptación:**
+- Al escribir el nombre o el producto, o al cambiar de plantilla, el mensaje final se actualiza al instante.
+- Si un valor está vacío, la variable se queda visible (`{nombre}`) para que se note qué falta.
+- Se muestra cuántos caracteres tiene el mensaje final.
+- La plantilla elegida no se pierde al agregar o editar otra (y si la editas, la vista previa muestra el cambio).
+
+**Implementación:** `actualizarVistaPrevia()` en `ui.js` escucha el evento `input` de los campos y `change` del `<select>`. `renderSelector()` recuerda la opción elegida antes de redibujar y vuelve a llamar a la vista previa, así siempre refleja el estado. `generarMensajeFinal()` (en `state.js`) usa `valor || "{nombre}"` para no borrar la variable cuando el campo está vacío.

@@ -88,9 +88,12 @@ function renderStats() {
 }
 
 function renderSelector() {
+  const elegido = selector.value;                 // recuerda cuál estaba elegido antes de redibujar
   selector.innerHTML = state.plantillas
     .map((plantilla, indice) => `<option value="${indice}">${plantilla.titulo}</option>`)   // value = posición en el array
     .join("");
+  if (elegido !== "" && state.plantillas[Number(elegido)]) selector.value = elegido;   // si sigue existiendo, mantenlo
+  actualizarVistaPrevia();                        // la plantilla pudo cambiar (editar/eliminar)
 }
 
 // ===== Modal de confirmación propio =====
@@ -196,17 +199,26 @@ document.getElementById("orden").addEventListener("change", function (evento) {
   render();
 });
 
-// ===== Generador de mensaje =====
-document.getElementById("btn-generar").addEventListener("click", function () {
+// ===== Generador de mensaje (HU-A: vista previa en tiempo real) =====
+function actualizarVistaPrevia() {
   const plantilla = state.plantillas[Number(selector.value)];   // la elegida en el select
+  const contador = document.getElementById("contador-final");
   if (!plantilla) {                                             // aún no hay plantillas
     salida.textContent = "Primero crea una plantilla.";
+    contador.textContent = "";
     return;
   }
   const nombre = document.getElementById("valorNombre").value.trim();
   const producto = document.getElementById("valorProducto").value.trim();
   salida.textContent = generarMensajeFinal(plantilla, nombre, producto);
-});
+  contador.textContent = `${salida.textContent.length} caracteres`;
+}
+
+// Cualquier cambio en el generador redibuja la vista previa al instante
+selector.addEventListener("change", actualizarVistaPrevia);
+document.getElementById("valorNombre").addEventListener("input", actualizarVistaPrevia);
+document.getElementById("valorProducto").addEventListener("input", actualizarVistaPrevia);
+document.getElementById("btn-generar").addEventListener("click", actualizarVistaPrevia);
 
 document.getElementById("btn-copiar").addEventListener("click", function () {
   navigator.clipboard.writeText(salida.textContent);
