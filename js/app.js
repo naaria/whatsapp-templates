@@ -37,6 +37,7 @@ function render() {
     lista.appendChild(li);                     // 2. agrega un nodo por dato
   });
   renderSelector();                            // el <select> del generador siempre al día
+  renderStats();                               // las estadísticas nunca quedan desactualizadas
 }
 
 // ===== Lab 14 · HU1: eliminar con delegación de eventos =====
@@ -58,6 +59,34 @@ function cargarEnFormulario(id) {
   mensaje.value = plantilla.mensaje;
   hashtag.value = plantilla.hashtag;
   state.editandoId = id;          // recordamos que estamos editando, no creando
+}
+
+// ===== Lab 14 · HU3: estadísticas con una función pura =====
+function contarPorHashtag(plantillas) {
+  const conteo = {};                              // "caja" vacía
+  plantillas.forEach(function (plantilla) {
+    const elHashtag = plantilla.hashtag;
+    if (conteo[elHashtag]) {
+      conteo[elHashtag] = conteo[elHashtag] + 1;  // si ya existe, suma 1
+    } else {
+      conteo[elHashtag] = 1;                      // si es nuevo, empieza en 1
+    }
+  });
+  return conteo;
+}
+
+function renderStats() {
+  const total = state.plantillas.length;
+  const porTag = contarPorHashtag(state.plantillas);
+  const etiquetas = Object.entries(porTag)
+    .map(([hashtag, cantidad]) =>
+      `<span class="text-xs bg-white border border-slate-200 px-2 py-0.5 rounded-full">${hashtag} · ${cantidad}</span>`)
+    .join("");
+  document.getElementById("panel-stats").innerHTML = `
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="text-sm font-semibold text-slate-700">${total} plantilla(s)</span>
+      ${etiquetas}
+    </div>`;
 }
 
 // ===== HU3: limpiar y normalizar texto =====

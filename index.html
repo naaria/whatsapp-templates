@@ -49,8 +49,11 @@
       </section>
     </div>
 
-    <!-- Columna derecha: grid de tarjetas (el JS las pinta; empieza vacío) -->
-    <ul id="listaPlantillas" class="grid gap-3 sm:grid-cols-2 content-start"></ul>
+    <!-- Columna derecha: panel de estadísticas + grid de tarjetas (el JS las pinta) -->
+    <div class="grid gap-4 content-start">
+      <aside id="panel-stats" class="bg-slate-100 rounded-lg p-3"></aside>
+      <ul id="listaPlantillas" class="grid gap-3 sm:grid-cols-2"></ul>
+    </div>
 
   </div>
 
