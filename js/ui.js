@@ -178,6 +178,12 @@ document.getElementById("buscador").addEventListener("input", function (evento) 
   render();                             // mismo render, datos distintos
 });
 
+// ===== Ordenar =====
+document.getElementById("orden").addEventListener("change", function (evento) {
+  state.orden = evento.target.value;   // el orden vive en el estado
+  render();
+});
+
 // ===== Generador de mensaje =====
 document.getElementById("btn-generar").addEventListener("click", function () {
   const plantilla = state.plantillas[Number(selector.value)];   // la elegida en el select

@@ -1,18 +1,28 @@
 // Estado y lógica pura: aquí no se toca el DOM ni localStorage
 import { Template } from "./models/Template.js";
 
-export const state = { plantillas: [], filtro: "", editandoId: null };   // ← la única fuente de verdad
+export const state = { plantillas: [], filtro: "", editandoId: null, orden: "recientes" };   // ← la única fuente de verdad
 
 export function agregarPlantilla(titulo, mensaje, hashtag) {
   const nueva = new Template(titulo, mensaje, hashtag);
   state.plantillas.push(nueva);   // agrega la nueva plantilla al estado
 }
 
-// Qué plantillas mostrar según el filtro (dato derivado)
+// Ordena una copia: .sort() muta el array original
+function ordenar(plantillas) {
+  const copia = [...plantillas];
+  return state.orden === "antiguas"
+    ? copia.sort((a, b) => new Date(a.fecha) - new Date(b.fecha))   // más antiguas primero
+    : copia.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));  // más recientes primero
+}
+
+// Qué plantillas mostrar: primero filtra, luego ordena (dato derivado)
 export function plantillasVisibles() {
   const filtroTexto = (state.filtro ?? "").toLowerCase();
-  if (filtroTexto === "") return state.plantillas;
-  return state.plantillas.filter(plantilla => plantilla.hashtag.toLowerCase().includes(filtroTexto));
+  const filtradas = filtroTexto === ""
+    ? state.plantillas
+    : state.plantillas.filter(plantilla => plantilla.hashtag.toLowerCase().includes(filtroTexto));
+  return ordenar(filtradas);
 }
 
 // Función pura: (plantillas) → { "#ventas": 2, "#soporte": 1 }
