@@ -13,6 +13,16 @@ Gestor de plantillas de mensajes para WhatsApp (Bootcamp · Módulo 4). Creas pl
 - **Generar** el mensaje final reemplazando `{nombre}` y `{producto}`, y **copiarlo**.
 - **Persistencia** automática en `localStorage`: al recargar, todo sigue ahí (hasta el filtro).
 
+## Flujo completo (capturas)
+
+| | |
+|---|---|
+| **1. App vacía:** mensaje de bienvenida en vez de pantalla en blanco.<br>![App vacía](docs/01-vacio.png) | **2. Crear:** título, hashtag con espacios y mayúsculas (`  Ventas `) y mensaje con variables.<br>![Crear plantilla](docs/02-crear.png) |
+| **3. Lista + estadísticas:** el hashtag quedó normalizado (`#ventas`); el panel cuenta 2 #ventas y 1 #soporte.<br>![Lista y estadísticas](docs/03-lista-stats.png) | **4. Editar:** los datos se cargan en el formulario y aparece "Cancelar edición".<br>![Editar](docs/04-editar.png) |
+| **5. Filtrar y ordenar:** `vent` deja solo las #ventas, ordenadas de más antigua a más reciente. Las estadísticas siguen contando el total.<br>![Filtrar y ordenar](docs/05-filtrar-ordenar.png) | **6. Vista previa en vivo (HU-A):** con "Ana" escrito, `{producto}` sigue visible porque falta llenarlo.<br>![Vista previa](docs/06-vista-previa-incompleta.png) |
+| **7. Validación (HU-B):** no deja enviar con variables sin llenar ni con un número inválido.<br>![Error](docs/07-error.png) | **8. Listo para enviar (HU-B):** mensaje completo, número válido y botón de WhatsApp.<br>![Listo para enviar](docs/08-listo-para-enviar.png) |
+| **9. Confirmar antes de borrar:** modal propio con Cancelar / Eliminar.<br>![Modal](docs/09-modal.png) | **10. Persistencia:** tras recargar, las plantillas (con su fecha y la marca de editada) siguen ahí.<br>![Tras recargar](docs/10-tras-recargar.png) |
+
 ## Arquitectura modular (ESM)
 
 ```
