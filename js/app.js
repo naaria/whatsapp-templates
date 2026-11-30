@@ -193,6 +193,12 @@ document.getElementById("btn-copiar").addEventListener("click", function () {
   navigator.clipboard.writeText(salida.textContent);
 });
 
+// ===== Lab 15 · HU4: vaciar la colección =====
+document.getElementById("btn-vaciar").addEventListener("click", function () {
+  state.plantillas = [];
+  render();     // render → guardar(); como no queda nada, se borra la clave
+});
+
 // ===== Lab 15 · HU2: al arrancar, recupera lo guardado =====
 state.plantillas = cargar();
 render();

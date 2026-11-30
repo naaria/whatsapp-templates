@@ -2,7 +2,12 @@
 const CLAVE = "whatsapp-templates";   // la "etiqueta" bajo la que guardas en el navegador
 
 function guardar() {
-  localStorage.setItem(CLAVE, JSON.stringify(state.plantillas));   // objeto → texto → navegador
+  // si no hay plantillas, borra la clave; si hay, guárdalas (objeto → texto → navegador)
+  state.plantillas.length === 0
+    ? localStorage.removeItem(CLAVE)
+    : localStorage.setItem(CLAVE, JSON.stringify(state.plantillas));
+
+  document.getElementById("estado").textContent = state.plantillas.length > 0 ? "Guardado ✓" : "Vacío";
 }
 
 function cargar() {
