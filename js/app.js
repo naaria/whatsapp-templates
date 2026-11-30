@@ -45,6 +45,7 @@ function render() {
   });
   renderSelector();                            // el <select> del generador siempre al día
   renderStats();                               // las estadísticas nunca quedan desactualizadas
+  guardar();                                   // ← el estado ya cambió, persístelo
 }
 
 // ===== Lab 14 · HU1: eliminar con delegación de eventos =====
