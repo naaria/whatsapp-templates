@@ -26,11 +26,24 @@ function render() {
   });
 }
 
+// ===== HU3: limpiar y normalizar texto =====
+function normalizarHashtag(texto) {
+  const limpio = texto.trim().toLowerCase();           // sin espacios, en minúscula
+  return limpio.startsWith("#") ? limpio : "#" + limpio; // asegura el #
+}
+
 const form = document.getElementById("form-plantilla");
 
 form.addEventListener("submit", function (evento) {
   evento.preventDefault();
-  agregarPlantilla(titulo.value, mensaje.value, hashtag.value);
-  render();           // ← el estado cambió, redibujamos
+  const tituloTexto = titulo.value.trim();
+  const mensajeTexto = mensaje.value.trim();
+
+  if (tituloTexto.length === 0 || mensajeTexto.length === 0) {              // validación
+    alert("Título y mensaje son obligatorios");
+    return;
+  }
+  agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(hashtag.value));
+  render();
   form.reset();
 });
