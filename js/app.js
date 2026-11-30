@@ -22,28 +22,42 @@ function recortar(texto, maximo) {
 }
 
 function render() {
+  const visibles = plantillasVisibles();
   lista.innerHTML = "";                       // 1. limpia lo anterior
-  plantillasVisibles().forEach(function (plantilla) {   // ← antes: state.plantillas.forEach
-    const fechaTexto = new Date(plantilla.fecha).toLocaleDateString("es-PE");   // JSON guarda la fecha como texto → la reconstruimos
-    const li = document.createElement("li");
-    li.className = "bg-white p-4 rounded-lg shadow";
-    li.innerHTML = `
-      <div class="flex items-start justify-between gap-2">
-        <strong class="text-slate-800">${plantilla.titulo}</strong>
-        <span class="text-xs text-slate-400 shrink-0">${fechaTexto}</span>
-      </div>
-      <p class="text-sm text-slate-600 mt-1">${recortar(plantilla.mensaje, 60)}</p>
-      <div class="flex items-center justify-between mt-2">
-        <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${plantilla.hashtag}</span>
-        <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
-      </div>
-      ${plantilla.editadaEl ? `<p class="text-xs text-slate-400 mt-1">✏️ Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</p>` : ""}
-      <div class="flex gap-2 mt-3 pt-2 border-t border-slate-100">
-        <button class="btn-editar text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition" data-id="${plantilla.id}">Editar</button>
-        <button class="btn-eliminar text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition" data-id="${plantilla.id}">Eliminar</button>
-      </div>`;
-    lista.appendChild(li);                     // 2. agrega un nodo por dato
-  });
+
+  if (visibles.length === 0) {                // Lab 16 · HU2: estado vacío amigable
+    const vacio = state.plantillas.length === 0
+      ? "Aún no tienes plantillas. ¡Crea la primera!"
+      : "No se encontraron plantillas con ese filtro.";
+    lista.innerHTML = `
+      <li class="sm:col-span-2 text-center text-slate-400 py-10">
+        <div class="text-4xl mb-2">📭</div>
+        ${vacio}
+      </li>`;
+  } else {
+    visibles.forEach(function (plantilla) {
+      const fechaTexto = new Date(plantilla.fecha).toLocaleDateString("es-PE");   // JSON guarda la fecha como texto → la reconstruimos
+      const li = document.createElement("li");
+      li.className = "bg-white p-4 rounded-lg shadow";
+      li.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <strong class="text-slate-800">${plantilla.titulo}</strong>
+          <span class="text-xs text-slate-400 shrink-0">${fechaTexto}</span>
+        </div>
+        <p class="text-sm text-slate-600 mt-1">${recortar(plantilla.mensaje, 60)}</p>
+        <div class="flex items-center justify-between mt-2">
+          <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${plantilla.hashtag}</span>
+          <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
+        </div>
+        ${plantilla.editadaEl ? `<p class="text-xs text-slate-400 mt-1">✏️ Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</p>` : ""}
+        <div class="flex gap-2 mt-3 pt-2 border-t border-slate-100">
+          <button class="btn-editar text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition" data-id="${plantilla.id}">Editar</button>
+          <button class="btn-eliminar text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition" data-id="${plantilla.id}">Eliminar</button>
+        </div>`;
+      lista.appendChild(li);                     // 2. agrega un nodo por dato
+    });
+  }
+
   renderSelector();                            // el <select> del generador siempre al día
   renderStats();                               // las estadísticas nunca quedan desactualizadas
   guardar();                                   // ← el estado ya cambió, persístelo
