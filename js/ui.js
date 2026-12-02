@@ -292,9 +292,10 @@ document.getElementById("orden").addEventListener("change", function (evento) {
 // ===== Generador de mensaje (HU-A vista previa + HU variables dinámicas) =====
 const camposVariables = document.getElementById("campos-variables");
 
-// "nombre" → "Nombre"
+// "nombre" → "Nombre", "día_y_fecha" → "Día y fecha" (las variables no llevan espacios: se usan guiones bajos)
 function etiqueta(variable) {
-  return variable.charAt(0).toUpperCase() + variable.slice(1);
+  const texto = variable.replaceAll("_", " ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 // Crea un input por cada {variable} de la plantilla elegida
