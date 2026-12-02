@@ -3,8 +3,8 @@ import { Template } from "./models/Template.js";
 
 export const state = { plantillas: [], filtro: "", editandoId: null, orden: "recientes", valores: {} };   // valores = lo escrito en cada {variable}   // ← la única fuente de verdad
 
-export function agregarPlantilla(titulo, mensaje, hashtag) {
-  const nueva = new Template(titulo, mensaje, hashtag);
+export function agregarPlantilla(titulo, mensaje, hashtag, atajo = "") {
+  const nueva = new Template(titulo, mensaje, hashtag, atajo);
   state.plantillas.push(nueva);   // agrega la nueva plantilla al estado
 }
 
@@ -24,7 +24,8 @@ export function plantillasVisibles() {
   const filtroTexto = (state.filtro ?? "").toLowerCase();
   const filtradas = filtroTexto === ""
     ? state.plantillas
-    : state.plantillas.filter(plantilla => plantilla.hashtag.toLowerCase().includes(filtroTexto));
+    : state.plantillas.filter(plantilla =>             // busca en hashtag, título o atajo
+        [plantilla.hashtag, plantilla.titulo, plantilla.atajo ?? ""].some(texto => texto.toLowerCase().includes(filtroTexto)));
   return ordenar(filtradas);
 }
 
@@ -83,4 +84,23 @@ export function normalizarTelefono(texto) {
 // HU-B: arma el enlace de WhatsApp (sin número → WhatsApp te deja elegir el contacto)
 export function enlaceWhatsApp(telefono, mensaje) {
   return `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+}
+
+// Importar: agrega las plantillas válidas de un array; omite las inválidas y las repetidas
+export function importarPlantillas(datos) {
+  if (!Array.isArray(datos)) throw new Error("El archivo debe contener una lista de plantillas.");
+  let agregadas = 0;
+  let omitidas = 0;
+  datos.forEach(function (dato) {
+    const titulo = String(dato?.titulo ?? "").trim();
+    const mensaje = String(dato?.mensaje ?? "").trim();
+    const repetida = state.plantillas.some(p => p.titulo === titulo && p.mensaje === mensaje);
+    if (titulo === "" || mensaje === "" || repetida) {
+      omitidas++;
+      return;
+    }
+    agregarPlantilla(titulo, mensaje, normalizarHashtag(String(dato.hashtag ?? "")), String(dato.atajo ?? "").trim());
+    agregadas++;
+  });
+  return { agregadas, omitidas };
 }

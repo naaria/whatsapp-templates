@@ -137,7 +137,7 @@
         <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ios-gris" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </span>
-        <input id="buscador" type="text" placeholder="Buscar por hashtag" autocomplete="off"
+        <input id="buscador" type="text" placeholder="Buscar por hashtag, título o /atajo" autocomplete="off"
                class="w-full pl-9 pr-9 py-2 rounded-xl bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24] text-[17px] placeholder:text-ios-gris outline-none">
         <button id="btn-limpiar-filtro" type="button" title="Limpiar filtro"
                 class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-ios-gris/60 text-white text-[11px] leading-5 text-center active:opacity-60">✕</button>
@@ -166,7 +166,9 @@
 
       <div class="flex flex-wrap items-center gap-3 pt-2 px-1 text-[13px]">
         <span id="aperturas" class="text-ios-gris"></span>
-        <button id="btn-exportar" class="ml-auto text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Exportar (consola)</button>
+        <input id="archivo-importar" type="file" accept=".json,application/json" class="hidden">
+        <button id="btn-importar" class="ml-auto text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Importar</button>
+        <button id="btn-exportar" class="text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Exportar</button>
         <button id="btn-vaciar" class="text-ios-rojo active:opacity-60">Vaciar todo</button>
       </div>
     </div>
