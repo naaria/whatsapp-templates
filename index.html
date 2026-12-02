@@ -3,51 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <title>Plantillas WhatsApp</title>
+  <meta name="theme-color" content="#0D0D0D">
+  <title>Plantillas comerciales · EnterX</title>
+  <link rel="icon" type="image/png" href="assets/iso-enterx.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    // Paleta y tipografía estilo iOS (el modo oscuro sigue al sistema: dark:)
+    // Sistema de diseño EnterX (manual de marca): negro + blanco + grises y UN solo acento rojo, usado con moderación.
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { ios: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"] },
-          colors: {
-            ios: { fondo: "#F2F2F7", celda: "#FFFFFF", separador: "#C6C6C8", gris: "#8E8E93", azul: "#007AFF", rojo: "#FF3B30",
-                   fondoOscuro: "#000000", celdaOscura: "#1C1C1E", separadorOscuro: "#38383A", azulOscuro: "#0A84FF" },
-            wa: { verde: "#25D366", verdeOscuro: "#128C7E", burbuja: "#DCF8C6", burbujaOscura: "#005C4B", chat: "#EFE7DD", chatOscuro: "#0B141A", check: "#34B7F1" },
+          fontFamily: {
+            sans: ["Geist", "system-ui", "sans-serif"],
+            mono: ["Geist Mono", "ui-monospace", "monospace"],
           },
+          colors: {
+            accent: { DEFAULT: "#D9281A", ink: "#B71F12" },   // acento único: enfatizar, nunca rellenar
+            ink: { DEFAULT: "#0D0D0D", 800: "#1A1A1A", 600: "#3A3A3A" },
+            surface: { DEFAULT: "#FFFFFF", 50: "#F7F7F7", 100: "#EDEDED" },
+            line: "#E6E6E6",
+            muted: "#6B6B6B",
+            label: "#8A8A8A",
+          },
+          borderRadius: { card: "14px", "card-lg": "18px" },
+          letterSpacing: { kicker: "0.22em", label: "0.16em" },
         },
       },
     };
   </script>
   <style>
-    /* Fondo del chat: puntitos sutiles, como un papel tapiz */
+    /* Fondo del chat: negro de marca con puntos sutiles (la "X" es un conjunto de puntos) */
     .fondo-chat {
-      background-color: #EFE7DD;
-      background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
-      background-size: 14px 14px;
-    }
-    @media (prefers-color-scheme: dark) {
-      .fondo-chat { background-color: #0B141A; background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px); }
+      background-color: #0D0D0D;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 16px 16px;
     }
     /* Colita de la burbuja enviada (abajo a la derecha) */
     .burbuja { position: relative; }
     .burbuja::after {
       content: ""; position: absolute; right: -6px; bottom: 0;
       border-width: 0 0 12px 12px; border-style: solid;
-      border-color: transparent transparent var(--color-burbuja) transparent;
+      border-color: transparent transparent #FFFFFF transparent;
     }
-    /* Inputs sin flechas ni bordes del navegador dentro de las celdas */
     .celda-input { -webkit-appearance: none; appearance: none; background: transparent; outline: none; }
   </style>
 </head>
-<body class="font-ios antialiased bg-ios-fondo text-black dark:bg-ios-fondoOscuro dark:text-white min-h-screen">
+<body class="font-sans antialiased bg-surface-50 text-ink min-h-screen">
 
   <!-- Aviso de problemas: lo llena el script de abajo si la app no puede arrancar -->
-  <div id="aviso-app" hidden style="position:sticky;top:0;z-index:60;background:#FF3B30;color:#fff;padding:12px 16px;font:15px/1.4 -apple-system,system-ui,sans-serif"></div>
-  <noscript><p style="background:#FF3B30;color:#fff;padding:12px 16px">Activa JavaScript para usar la app.</p></noscript>
+  <div id="aviso-app" hidden style="position:sticky;top:0;z-index:60;background:#D9281A;color:#fff;padding:12px 16px;font:15px/1.4 Geist,system-ui,sans-serif"></div>
+  <noscript><p style="background:#D9281A;color:#fff;padding:12px 16px">Activa JavaScript para usar la app.</p></noscript>
   <script>
     // Script normal (no módulo): corre aunque los módulos fallen, para explicar qué pasó en vez de quedarse callado
     function mostrarAviso(texto) {
@@ -68,142 +75,147 @@
     document.addEventListener("submit", function (e) { if (!window.appLista) e.preventDefault(); });
   </script>
 
-  <!-- Barra de navegación translúcida con título grande (estilo iOS) -->
-  <header class="sticky top-0 z-40 bg-ios-fondo/80 dark:bg-ios-fondoOscuro/80 backdrop-blur-xl border-b border-black/10 dark:border-white/10">
-    <div class="max-w-6xl mx-auto px-5 pt-6 pb-3 flex items-end justify-between gap-4">
-      <div>
-        <p class="text-[13px] font-medium text-wa-verdeOscuro dark:text-wa-verde">Para WhatsApp</p>
-        <h1 class="text-[34px] leading-tight font-bold tracking-tight">Plantillas</h1>
-      </div>
-      <p id="estado" class="mb-1.5 text-[13px] text-ios-gris">Listo</p>
+  <!-- Cabecera negra: el logo completo de EnterX vive sobre fondo oscuro -->
+  <header class="bg-ink text-white">
+    <div class="max-w-6xl mx-auto px-5 h-[62px] flex items-center justify-between gap-4">
+      <img src="assets/logo-enterx-claro.png" alt="EnterX" class="h-7 w-auto">
+      <p id="estado" class="font-mono text-[11px] uppercase tracking-label text-label">Listo</p>
+    </div>
+    <div class="max-w-6xl mx-auto px-5 pb-7 pt-4">
+      <p class="font-mono text-[12px] uppercase tracking-kicker text-label">Respuestas rápidas · WhatsApp &amp; Kommo</p>
+      <h1 class="mt-2 text-[clamp(30px,4vw,44px)] leading-[1.05] tracking-[-0.025em] font-semibold">Plantillas comerciales<span class="text-accent">.</span></h1>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-5 py-6 grid gap-8 lg:grid-cols-[380px_1fr]">
+  <main class="max-w-6xl mx-auto px-5 py-8 grid grid-cols-1 gap-8 lg:grid-cols-[380px_minmax(0,1fr)]">
 
     <!-- ===== Columna izquierda: crear + usar ===== -->
-    <div class="grid gap-8 self-start lg:sticky lg:top-32">
+    <div class="grid grid-cols-1 gap-8 self-start lg:sticky lg:top-6">
 
-      <!-- Nueva plantilla: lista agrupada (inset grouped) -->
+      <!-- 01 · Nueva plantilla -->
       <section>
-        <h2 class="px-4 mb-1.5 text-[13px] uppercase tracking-wide text-ios-gris">Nueva plantilla</h2>
-        <form id="form-plantilla" class="grid gap-3">
-          <div class="bg-ios-celda dark:bg-ios-celdaOscura rounded-xl overflow-hidden divide-y divide-ios-separador/60 dark:divide-ios-separadorOscuro">
+        <h2 class="mb-2 font-mono text-[11px] uppercase tracking-label text-label"><span class="text-ink">01</span> · Nueva plantilla</h2>
+        <form id="form-plantilla" class="grid grid-cols-1 gap-3">
+          <div class="bg-surface rounded-card border border-line overflow-hidden divide-y divide-line">
             <input id="titulo" type="text" placeholder="Título" autocomplete="off"
-                   class="celda-input w-full px-4 py-3 text-[17px] placeholder:text-ios-gris rounded-t-xl">
-            <input id="hashtag" type="text" placeholder="#hashtag" autocomplete="off"
-                   class="celda-input w-full px-4 py-3 text-[17px] placeholder:text-ios-gris">
-            <textarea id="mensaje" rows="4" placeholder="Mensaje (usa {nombre}, {producto} o cualquier {variable})"
-                      class="celda-input w-full px-4 py-3 text-[17px] leading-snug placeholder:text-ios-gris resize-none rounded-b-xl"></textarea>
+                   class="celda-input w-full px-4 py-3 text-[16px] placeholder:text-label rounded-t-card">
+            <input id="hashtag" type="text" placeholder="#etapa (ej. #seguimiento)" autocomplete="off"
+                   class="celda-input w-full px-4 py-3 text-[16px] placeholder:text-label">
+            <textarea id="mensaje" rows="4" placeholder="Mensaje (usa {nombre}, {fecha} o cualquier {variable})"
+                      class="celda-input w-full px-4 py-3 text-[16px] leading-snug placeholder:text-label resize-none rounded-b-card"></textarea>
           </div>
-          <p id="error-form" class="hidden px-4 text-[13px] text-ios-rojo"></p>
-          <button id="btn-guardar" class="w-full py-3 rounded-xl bg-wa-verde text-white text-[17px] font-semibold active:opacity-80 transition">Agregar plantilla</button>
-          <button id="btn-cancelar" type="button" class="hidden w-full py-3 rounded-xl bg-ios-celda dark:bg-ios-celdaOscura text-ios-azul dark:text-ios-azulOscuro text-[17px] active:opacity-60">Cancelar edición</button>
+          <p id="error-form" class="hidden px-1 text-[13px] text-accent"></p>
+          <button id="btn-guardar" class="w-full py-3 rounded-full bg-ink text-white text-[15px] font-medium hover:bg-ink-800 transition">Agregar plantilla</button>
+          <button id="btn-cancelar" type="button" class="hidden w-full py-3 rounded-full border border-line bg-surface text-ink text-[15px] hover:bg-surface-100 transition">Cancelar edición</button>
         </form>
       </section>
 
-      <!-- Usar plantilla: se ve como una conversación -->
-      <section id="generador" class="grid gap-3">
-        <h2 class="px-4 -mb-1.5 text-[13px] uppercase tracking-wide text-ios-gris">Usar plantilla</h2>
+      <!-- 02 · Usar plantilla: se ve como una conversación -->
+      <section id="generador" class="grid grid-cols-1 gap-3">
+        <h2 class="-mb-1 font-mono text-[11px] uppercase tracking-label text-label"><span class="text-ink">02</span> · Usar plantilla</h2>
 
-        <div class="rounded-xl overflow-hidden shadow-sm ring-1 ring-black/5 dark:ring-white/10">
+        <div class="rounded-card overflow-hidden border border-line">
           <!-- Cabecera del chat -->
-          <div class="flex items-center gap-3 px-3 py-2 bg-ios-celda/95 dark:bg-ios-celdaOscura border-b border-black/5 dark:border-white/10">
-            <div class="w-9 h-9 shrink-0 rounded-full bg-wa-verde/15 text-wa-verdeOscuro dark:text-wa-verde grid place-items-center font-semibold">✦</div>
+          <div class="flex items-center gap-3 px-3 py-2.5 bg-surface border-b border-line">
+            <img src="assets/iso-enterx.png" alt="" class="w-9 h-9 shrink-0 rounded-full bg-ink p-1.5 object-contain">
             <label class="flex-1 min-w-0">
               <span class="sr-only">Plantilla</span>
-              <select id="selector" class="celda-input w-full text-[16px] font-semibold truncate cursor-pointer"></select>
-              <span class="block text-[12px] text-ios-gris -mt-0.5">Vista previa · toca para cambiar</span>
+              <select id="selector" class="celda-input w-full text-[15px] font-semibold truncate cursor-pointer"></select>
+              <span class="block font-mono text-[10px] uppercase tracking-label text-label">Vista previa · toca para cambiar</span>
             </label>
           </div>
 
           <!-- Conversación: la burbuja es el mensaje final -->
-          <div class="fondo-chat px-3 py-5 min-h-[140px] flex flex-col items-end gap-1">
-            <div class="burbuja max-w-[88%] rounded-[18px] rounded-br-[4px] px-3 pt-2 pb-1.5 shadow-sm bg-wa-burbuja text-black dark:bg-wa-burbujaOscura dark:text-white [--color-burbuja:#DCF8C6] dark:[--color-burbuja:#005C4B]">
+          <div class="fondo-chat px-3 py-5 min-h-[140px] flex flex-col items-end gap-1.5">
+            <div class="burbuja max-w-[88%] rounded-[18px] rounded-br-[4px] px-3 pt-2 pb-1.5 bg-surface text-ink">
               <p id="mensaje-final" class="text-[15px] leading-snug whitespace-pre-wrap break-words"></p>
-              <p class="flex items-center justify-end gap-1 text-[11px] text-black/45 dark:text-white/60 mt-0.5">
+              <p class="flex items-center justify-end gap-1 text-[11px] text-label mt-0.5">
                 <span id="hora-burbuja"></span>
-                <span class="text-wa-check" aria-hidden="true">✓✓</span>
+                <span class="text-accent" aria-hidden="true">✓✓</span>
               </p>
             </div>
-            <div class="flex items-center gap-3 pr-1 text-[12px]">
-              <span id="contador-final" class="text-black/45 dark:text-white/50"></span>
-              <button id="btn-copiar" type="button" class="font-medium text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Copiar</button>
+            <div class="flex items-center gap-3 pr-1 font-mono text-[11px]">
+              <span id="contador-final" class="text-label"></span>
+              <button id="btn-copiar" type="button" class="uppercase tracking-label text-white hover:text-accent transition">Copiar</button>
             </div>
           </div>
         </div>
 
         <!-- Un campo por cada {variable} de la plantilla elegida (los crea ui.js) -->
-        <div id="campos-variables" class="grid"></div>
+        <div id="campos-variables" class="grid grid-cols-1"></div>
 
-        <div class="bg-ios-celda dark:bg-ios-celdaOscura rounded-xl">
+        <div class="bg-surface rounded-card border border-line">
           <label class="flex items-center gap-3 px-4 py-3">
-            <span class="text-[17px] w-24 shrink-0">Celular</span>
+            <span class="text-[15px] w-24 shrink-0">Celular</span>
             <input id="telefono" type="tel" placeholder="987 654 321 (opcional)" autocomplete="off"
-                   class="celda-input flex-1 min-w-0 text-[17px] text-right placeholder:text-ios-gris">
+                   class="celda-input flex-1 min-w-0 text-[15px] text-right placeholder:text-label">
           </label>
         </div>
-        <p id="error-envio" class="hidden px-4 text-[13px] text-ios-rojo"></p>
+        <p id="error-envio" class="hidden px-1 text-[13px] text-accent"></p>
 
         <div class="grid grid-cols-[1fr_auto] gap-3">
-          <button id="btn-whatsapp" class="py-3 rounded-xl bg-wa-verde text-white text-[17px] font-semibold active:opacity-80 transition">Enviar por WhatsApp</button>
-          <button id="btn-generar" title="Actualizar vista previa" class="px-4 rounded-xl bg-ios-celda dark:bg-ios-celdaOscura text-ios-azul dark:text-ios-azulOscuro text-[17px] active:opacity-60">Generar</button>
+          <button id="btn-whatsapp" class="py-3 rounded-full bg-accent text-white text-[15px] font-medium hover:bg-accent-ink transition">Enviar por WhatsApp</button>
+          <button id="btn-generar" title="Actualizar vista previa" class="px-5 rounded-full border border-line bg-surface text-ink text-[15px] hover:bg-surface-100 transition">Generar</button>
         </div>
       </section>
     </div>
 
     <!-- ===== Columna derecha: buscar, ordenar, estadísticas y lista ===== -->
-    <div class="grid gap-4 content-start">
+    <div class="grid grid-cols-1 gap-4 content-start min-w-0">
+      <h2 class="-mb-1 font-mono text-[11px] uppercase tracking-label text-label"><span class="text-ink">03</span> · Biblioteca</h2>
 
-      <!-- Barra de búsqueda iOS -->
       <div class="relative">
-        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ios-gris" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-label" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         </span>
         <input id="buscador" type="text" placeholder="Buscar por hashtag, título o /atajo" autocomplete="off"
-               class="w-full pl-9 pr-9 py-2 rounded-xl bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24] text-[17px] placeholder:text-ios-gris outline-none">
+               class="w-full pl-10 pr-10 py-2.5 rounded-full border border-line bg-surface text-[15px] placeholder:text-label outline-none focus:border-ink transition">
         <button id="btn-limpiar-filtro" type="button" title="Limpiar filtro"
-                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-ios-gris/60 text-white text-[11px] leading-5 text-center active:opacity-60">✕</button>
+                class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-surface-100 text-muted text-[11px] leading-5 text-center hover:bg-line">✕</button>
       </div>
 
       <!-- Control segmentado: radios dentro de #orden (el evento "change" sube hasta el contenedor) -->
       <div id="orden" role="radiogroup" aria-label="Ordenar"
-           class="grid grid-cols-3 p-0.5 rounded-[9px] bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24] text-[13px] font-medium">
+           class="grid grid-cols-3 p-1 rounded-full bg-surface-100 font-mono text-[11px] uppercase tracking-label">
         <label class="cursor-pointer">
           <input type="radio" name="orden" value="recientes" class="peer sr-only" checked>
-          <span class="block text-center py-1.5 rounded-[7px] peer-checked:bg-white peer-checked:shadow dark:peer-checked:bg-[#636366]">Recientes</span>
+          <span class="block text-center py-1.5 rounded-full text-muted peer-checked:bg-ink peer-checked:text-white transition">Recientes</span>
         </label>
         <label class="cursor-pointer">
           <input type="radio" name="orden" value="antiguas" class="peer sr-only">
-          <span class="block text-center py-1.5 rounded-[7px] peer-checked:bg-white peer-checked:shadow dark:peer-checked:bg-[#636366]">Antiguas</span>
+          <span class="block text-center py-1.5 rounded-full text-muted peer-checked:bg-ink peer-checked:text-white transition">Antiguas</span>
         </label>
         <label class="cursor-pointer">
           <input type="radio" name="orden" value="titulo" class="peer sr-only">
-          <span class="block text-center py-1.5 rounded-[7px] peer-checked:bg-white peer-checked:shadow dark:peer-checked:bg-[#636366]">A–Z</span>
+          <span class="block text-center py-1.5 rounded-full text-muted peer-checked:bg-ink peer-checked:text-white transition">A–Z</span>
         </label>
       </div>
 
       <aside id="panel-stats" class="px-1"></aside>
 
-      <ul id="listaPlantillas" class="grid gap-3 sm:grid-cols-2"></ul>
+      <ul id="listaPlantillas" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></ul>
 
-      <div class="flex flex-wrap items-center gap-3 pt-2 px-1 text-[13px]">
-        <span id="aperturas" class="text-ios-gris"></span>
+      <div class="flex flex-wrap items-center gap-4 pt-3 mt-1 border-t border-line font-mono text-[11px] uppercase tracking-label">
+        <span id="aperturas" class="text-label normal-case tracking-normal"></span>
         <input id="archivo-importar" type="file" accept=".json,application/json" class="hidden">
-        <button id="btn-importar" class="ml-auto text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Importar</button>
-        <button id="btn-exportar" class="text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Exportar</button>
-        <button id="btn-vaciar" class="text-ios-rojo active:opacity-60">Vaciar todo</button>
+        <button id="btn-importar" class="ml-auto text-ink hover:text-accent transition">Importar</button>
+        <button id="btn-exportar" class="text-ink hover:text-accent transition">Exportar</button>
+        <button id="btn-vaciar" class="text-accent hover:text-accent-ink transition">Vaciar todo</button>
       </div>
     </div>
   </main>
 
-  <!-- Alerta iOS: título + dos botones separados por líneas finas -->
-  <div id="modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6">
-    <div class="w-[270px] rounded-[14px] overflow-hidden bg-[#F2F2F2]/95 dark:bg-[#252525]/95 backdrop-blur-xl text-center">
-      <p id="modal-texto" class="px-4 pt-5 pb-4 text-[17px] font-semibold leading-snug">¿Seguro?</p>
-      <div class="grid grid-cols-2 border-t border-black/15 dark:border-white/15">
-        <button id="modal-cancelar" class="py-3 text-[17px] text-ios-azul dark:text-ios-azulOscuro border-r border-black/15 dark:border-white/15 active:bg-black/5">Cancelar</button>
-        <button id="modal-confirmar" class="py-3 text-[17px] font-semibold text-ios-rojo active:bg-black/5">Eliminar</button>
+  <footer class="max-w-6xl mx-auto px-5 pb-10 font-mono text-[11px] uppercase tracking-label text-label">
+    EnterX · enterx.pe
+  </footer>
+
+  <!-- Confirmación: tarjeta blanca sobre negro translúcido -->
+  <div id="modal" class="hidden fixed inset-0 z-50 bg-ink/60 flex items-center justify-center p-6">
+    <div class="w-full max-w-[320px] rounded-card-lg bg-surface p-6 text-center">
+      <p id="modal-texto" class="text-[17px] font-semibold leading-snug tracking-[-0.01em]">¿Seguro?</p>
+      <div class="grid grid-cols-2 gap-2 mt-5">
+        <button id="modal-cancelar" class="py-2.5 rounded-full border border-line text-[15px] hover:bg-surface-100 transition">Cancelar</button>
+        <button id="modal-confirmar" class="py-2.5 rounded-full bg-accent text-white text-[15px] font-medium hover:bg-accent-ink transition">Eliminar</button>
       </div>
     </div>
   </div>
