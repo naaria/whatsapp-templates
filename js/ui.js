@@ -1,5 +1,5 @@
 // Interfaz: dibuja el estado y atiende los eventos del usuario
-import { guardar, exportar } from "./storage.js";
+import { guardar, exportar, leerArchivo } from "./storage.js";
 import {
   state,
   agregarPlantilla,
@@ -9,6 +9,7 @@ import {
   normalizarHashtag,
   generarMensajeFinal,
   extraerVariables,
+  importarPlantillas,
   normalizarTelefono,
   enlaceWhatsApp,
 } from "./state.js";
@@ -59,6 +60,25 @@ function resaltarVariables(htmlEscapado, clases) {
   return htmlEscapado.replace(/\{([^{}\s]+)\}/g, `<span class="${clases}">{$1}</span>`);
 }
 
+// Formato de WhatsApp sobre texto YA escapado: *negrita*, _cursiva_, ~tachado~
+function formatoWhatsApp(htmlEscapado) {
+  return htmlEscapado
+    .replace(/\*([^*\n]+)\*/g, "<strong>$1</strong>")
+    .replace(/(^|\s)_([^_\n]+)_/g, "$1<em>$2</em>")
+    .replace(/~([^~\n]+)~/g, "<s>$1</s>");
+}
+
+// Primera LETRA del título para el avatar ("01 · Solicitud" → "S"); \p{L} = cualquier letra, con tildes
+function inicial(titulo) {
+  return (titulo.match(/\p{L}/u)?.[0] ?? "#").toUpperCase();
+}
+
+// Vista de la tarjeta en texto plano (como la lista de chats): sin * ni ~,
+// así un recorte con .slice() no deja un asterisco suelto
+function sinFormato(texto) {
+  return texto.replace(/[*~]/g, "");
+}
+
 // Recorta mensajes largos para que la rejilla quede pareja
 function recortar(texto, maximo) {
   return texto.length > maximo ? texto.slice(0, maximo) + "…" : texto;
@@ -85,15 +105,16 @@ export function render() {
       li.className = "bg-ios-celda dark:bg-ios-celdaOscura rounded-xl p-4 flex gap-3";
       li.innerHTML = `
         <div class="w-11 h-11 shrink-0 rounded-full grid place-items-center text-white text-[17px] font-semibold"
-             style="background:${colorDeTexto(plantilla.hashtag)}">${escaparHTML(plantilla.titulo.charAt(0).toUpperCase())}</div>
+             style="background:${colorDeTexto(plantilla.hashtag)}">${escaparHTML(inicial(plantilla.titulo))}</div>
         <div class="flex-1 min-w-0">
           <div class="flex items-baseline justify-between gap-2">
             <strong class="text-[17px] font-semibold truncate">${escaparHTML(plantilla.titulo)}</strong>
             <span class="text-[13px] text-ios-gris shrink-0">${fechaTexto}</span>
           </div>
-          <p class="text-[15px] leading-snug text-ios-gris mt-0.5">${resaltarVariables(escaparHTML(recortar(plantilla.mensaje, 80)), "text-wa-verdeOscuro dark:text-wa-verde font-medium")}</p>
+          <p class="text-[15px] leading-snug text-ios-gris mt-0.5">${resaltarVariables(escaparHTML(recortar(sinFormato(plantilla.mensaje), 80)), "text-wa-verdeOscuro dark:text-wa-verde font-medium")}</p>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-[12px]">
             <span class="px-2 py-0.5 rounded-full bg-wa-verde/15 text-wa-verdeOscuro dark:text-wa-verde font-medium">${escaparHTML(plantilla.hashtag)}</span>
+            ${plantilla.atajo ? `<span class="font-mono text-ios-gris">${escaparHTML(plantilla.atajo)}</span>` : ""}
             <span class="text-ios-gris">${plantilla.mensaje.length} caracteres</span>
             ${plantilla.editadaEl ? `<span class="text-ios-gris">Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</span>` : ""}
           </div>
@@ -296,20 +317,26 @@ function renderCamposVariables() {
   actualizarVistaPrevia();
 }
 
+// El texto final TAL CUAL (con *asteriscos*): es lo que se copia y se envía.
+// La burbuja muestra una versión con formato, pero su textContent ya no trae los asteriscos.
+let mensajeActual = "";
+
 function actualizarVistaPrevia() {
   const plantilla = plantillaElegida();                         // la elegida en el select
   const contador = document.getElementById("contador-final");
   if (!plantilla) {                                             // aún no hay plantillas
+    mensajeActual = "";
     salida.textContent = "Primero crea una plantilla.";
     contador.textContent = "";
     return;
   }
-  // innerHTML para resaltar en ámbar lo que falta; textContent (Copiar, WhatsApp) sigue dando el texto limpio
+  mensajeActual = generarMensajeFinal(plantilla, state.valores);
+  // innerHTML para mostrar *negritas* y resaltar en ámbar lo que falta
   salida.innerHTML = resaltarVariables(
-    escaparHTML(generarMensajeFinal(plantilla, state.valores)),
+    formatoWhatsApp(escaparHTML(mensajeActual)),
     "px-1 rounded bg-amber-200/80 text-amber-900 dark:bg-amber-400/30 dark:text-amber-100"
   );
-  contador.textContent = `${salida.textContent.length} caracteres`;
+  contador.textContent = `${mensajeActual.length} caracteres`;
 }
 
 // Delegación de eventos (como en la lista): UN listener atiende todos los inputs creados
@@ -327,7 +354,7 @@ const btnCopiar = document.getElementById("btn-copiar");
 
 btnCopiar.addEventListener("click", async function () {
   try {
-    await navigator.clipboard.writeText(salida.textContent);   // writeText devuelve una promesa
+    await navigator.clipboard.writeText(mensajeActual);   // writeText devuelve una promesa
     btnCopiar.textContent = "¡Copiado!";
   } catch {
     btnCopiar.textContent = "No se pudo copiar";              // ej. permiso denegado del navegador
@@ -349,7 +376,7 @@ document.getElementById("btn-whatsapp").addEventListener("click", function () {
   const plantilla = plantillaElegida();
   if (!plantilla) return mostrarErrorEnvio("Primero crea una plantilla.");
 
-  const mensajeFinal = salida.textContent;
+  const mensajeFinal = mensajeActual;
   const faltantes = extraerVariables(mensajeFinal);                // ¿quedó alguna {variable} sin llenar?
   if (faltantes.length > 0) return mostrarErrorEnvio(`Completa: ${faltantes.map(v => `{${v}}`).join(", ")}`);
 
@@ -375,3 +402,21 @@ document.getElementById("btn-vaciar").addEventListener("click", function () {
 });
 
 document.getElementById("btn-exportar").addEventListener("click", exportar);
+
+// Importar: el botón abre el selector de archivos (el <input type="file"> está oculto)
+const inputArchivo = document.getElementById("archivo-importar");
+document.getElementById("btn-importar").addEventListener("click", () => inputArchivo.click());
+
+inputArchivo.addEventListener("change", async function () {
+  const archivo = inputArchivo.files[0];
+  if (!archivo) return;
+  const estado = document.getElementById("estado");
+  try {
+    const { agregadas, omitidas } = importarPlantillas(await leerArchivo(archivo));
+    render();                                                  // render → guardar(): quedan en localStorage
+    estado.textContent = `${agregadas} importada(s)` + (omitidas ? `, ${omitidas} omitida(s)` : "");
+  } catch (error) {
+    estado.textContent = error.message;                        // JSON roto o formato incorrecto
+  }
+  inputArchivo.value = "";                                     // permite volver a elegir el mismo archivo
+});

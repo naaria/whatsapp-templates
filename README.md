@@ -216,6 +216,16 @@ Cada HU se hizo en su propia rama y se integró a `main` con un Pull Request.
 - **Errores en línea:** en vez de `alert()`, el formulario muestra "Falta el título / el mensaje" en rojo, marca el borde de cada campo vacío y pone el cursor en el primero. El error se va al escribir.
 - **Copiar con aviso:** `navigator.clipboard.writeText` devuelve una promesa; con `async/await` + `try/catch` el botón muestra "✓ ¡Copiado!" (o "No se pudo copiar") y vuelve a su texto a los 1,5 s.
 
+### Importar y exportar plantillas
+*Rama `feature/importar-exportar`*
+
+- **Exportar** descarga todas las plantillas como `plantillas-AAAA-MM-DD.json` (`Blob` + `URL.createObjectURL` + un `<a download>`). Sirve de respaldo o para llevarlas a otro navegador.
+- **Importar** abre un `<input type="file">` oculto. `leerArchivo()` (en `storage.js`) lee el archivo con `await archivo.text()` y lo pasa por `JSON.parse` dentro de `try/catch`. `importarPlantillas()` (en `state.js`) valida cada elemento y omite las plantillas sin título, sin mensaje o repetidas. Al final, el indicador dice cuántas se importaron.
+- Formato esperado: `[{ "titulo": "...", "mensaje": "Hola {nombre}", "hashtag": "#ventas", "atajo": "/saludo" }]`. El `atajo` (respuesta rápida, como en Kommo) es opcional y se muestra en la tarjeta.
+- El buscador ahora encuentra por hashtag, título **o** atajo (`/medios`).
+- **Formato de WhatsApp:** la burbuja muestra `*negrita*`, `_cursiva_` y `~tachado~` como en WhatsApp. Lo que se copia y se envía es el texto original (`mensajeActual`), con sus asteriscos, para que WhatsApp aplique el formato.
+- Las plantillas importadas viven solo en el `localStorage` del navegador: no se suben al repositorio.
+
 ### Rediseño estilo iOS
 *Rama `feature/rediseno-ios`*
 

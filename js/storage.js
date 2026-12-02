@@ -23,9 +23,25 @@ export function cargar() {
   }
 }
 
-// Exportar los datos "bonitos" (con sangría de 2 espacios)
+// Exportar: descarga las plantillas como archivo .json (sirve de respaldo o para llevarlas a otro navegador)
 export function exportar() {
-  console.log(JSON.stringify(state.plantillas, null, 2));
+  const texto = JSON.stringify(state.plantillas, null, 2);            // con sangría, legible
+  const archivo = new Blob([texto], { type: "application/json" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = `plantillas-${new Date().toISOString().slice(0, 10)}.json`;
+  enlace.click();                                                     // dispara la descarga
+  URL.revokeObjectURL(enlace.href);
+}
+
+// Importar: lee un archivo .json elegido por el usuario y lo convierte en datos
+export async function leerArchivo(archivo) {
+  const texto = await archivo.text();
+  try {
+    return JSON.parse(texto);
+  } catch {
+    throw new Error("El archivo no es un JSON válido.");
+  }
 }
 
 // Contador persistente de aperturas (localStorage guarda texto → Number)
