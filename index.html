@@ -2,91 +2,183 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>Plantillas WhatsApp</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Paleta y tipografía estilo iOS (el modo oscuro sigue al sistema: dark:)
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { ios: ["-apple-system", "BlinkMacSystemFont", "SF Pro Text", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"] },
+          colors: {
+            ios: { fondo: "#F2F2F7", celda: "#FFFFFF", separador: "#C6C6C8", gris: "#8E8E93", azul: "#007AFF", rojo: "#FF3B30",
+                   fondoOscuro: "#000000", celdaOscura: "#1C1C1E", separadorOscuro: "#38383A", azulOscuro: "#0A84FF" },
+            wa: { verde: "#25D366", verdeOscuro: "#128C7E", burbuja: "#DCF8C6", burbujaOscura: "#005C4B", chat: "#EFE7DD", chatOscuro: "#0B141A", check: "#34B7F1" },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Fondo del chat: puntitos sutiles, como un papel tapiz */
+    .fondo-chat {
+      background-color: #EFE7DD;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .fondo-chat { background-color: #0B141A; background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px); }
+    }
+    /* Colita de la burbuja enviada (abajo a la derecha) */
+    .burbuja { position: relative; }
+    .burbuja::after {
+      content: ""; position: absolute; right: -6px; bottom: 0;
+      border-width: 0 0 12px 12px; border-style: solid;
+      border-color: transparent transparent var(--color-burbuja) transparent;
+    }
+    /* Inputs sin flechas ni bordes del navegador dentro de las celdas */
+    .celda-input { -webkit-appearance: none; appearance: none; background: transparent; outline: none; }
+  </style>
 </head>
-<body class="bg-slate-100 min-h-screen p-6">
-  <h1 class="text-3xl font-bold text-center text-slate-800 mb-6">Mis Plantillas</h1>
+<body class="font-ios antialiased bg-ios-fondo text-black dark:bg-ios-fondoOscuro dark:text-white min-h-screen">
 
-  <!-- Dos columnas: formulario a la izquierda, tarjetas a la derecha -->
-  <div class="max-w-5xl mx-auto grid gap-6 md:grid-cols-[320px_1fr]">
+  <!-- Barra de navegación translúcida con título grande (estilo iOS) -->
+  <header class="sticky top-0 z-40 bg-ios-fondo/80 dark:bg-ios-fondoOscuro/80 backdrop-blur-xl border-b border-black/10 dark:border-white/10">
+    <div class="max-w-6xl mx-auto px-5 pt-6 pb-3 flex items-end justify-between gap-4">
+      <div>
+        <p class="text-[13px] font-medium text-wa-verdeOscuro dark:text-wa-verde">Para WhatsApp</p>
+        <h1 class="text-[34px] leading-tight font-bold tracking-tight">Plantillas</h1>
+      </div>
+      <p id="estado" class="mb-1.5 text-[13px] text-ios-gris">Listo</p>
+    </div>
+  </header>
 
-    <!-- Columna izquierda: acciones (formulario + el generador que agregarás en HU4) -->
-    <div class="grid gap-6 self-start">
-      <form id="form-plantilla" class="bg-white p-4 rounded-xl shadow grid gap-2">
-        <input id="titulo"  type="text" placeholder="Título"  class="p-2 border border-slate-300 rounded">
-        <input id="hashtag" type="text" placeholder="hashtag" class="p-2 border border-slate-300 rounded">
-        <textarea id="mensaje" rows="3" placeholder="Mensaje (usa {nombre}, {producto} o cualquier {variable})" class="p-2 border border-slate-300 rounded"></textarea>
-        <p id="error-form" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1"></p>
-        <button id="btn-guardar" class="bg-emerald-600 text-white py-2 rounded">Agregar plantilla</button>
-        <button id="btn-cancelar" type="button" class="hidden bg-slate-100 text-slate-700 py-2 rounded hover:bg-slate-200">Cancelar edición</button>
-      </form>
+  <main class="max-w-6xl mx-auto px-5 py-6 grid gap-8 lg:grid-cols-[380px_1fr]">
 
-      <section id="generador" class="bg-white p-4 rounded-xl shadow grid gap-3">
-        <h2 class="font-bold text-slate-800">✨ Usar plantilla</h2>
+    <!-- ===== Columna izquierda: crear + usar ===== -->
+    <div class="grid gap-8 self-start lg:sticky lg:top-32">
 
-        <label class="grid gap-1 text-xs text-slate-500">
-          Plantilla
-          <select id="selector" class="p-2 border border-slate-300 rounded text-slate-800"></select>
-        </label>
+      <!-- Nueva plantilla: lista agrupada (inset grouped) -->
+      <section>
+        <h2 class="px-4 mb-1.5 text-[13px] uppercase tracking-wide text-ios-gris">Nueva plantilla</h2>
+        <form id="form-plantilla" class="grid gap-3">
+          <div class="bg-ios-celda dark:bg-ios-celdaOscura rounded-xl overflow-hidden divide-y divide-ios-separador/60 dark:divide-ios-separadorOscuro">
+            <input id="titulo" type="text" placeholder="Título" autocomplete="off"
+                   class="celda-input w-full px-4 py-3 text-[17px] placeholder:text-ios-gris rounded-t-xl">
+            <input id="hashtag" type="text" placeholder="#hashtag" autocomplete="off"
+                   class="celda-input w-full px-4 py-3 text-[17px] placeholder:text-ios-gris">
+            <textarea id="mensaje" rows="4" placeholder="Mensaje (usa {nombre}, {producto} o cualquier {variable})"
+                      class="celda-input w-full px-4 py-3 text-[17px] leading-snug placeholder:text-ios-gris resize-none rounded-b-xl"></textarea>
+          </div>
+          <p id="error-form" class="hidden px-4 text-[13px] text-ios-rojo"></p>
+          <button id="btn-guardar" class="w-full py-3 rounded-xl bg-wa-verde text-white text-[17px] font-semibold active:opacity-80 transition">Agregar plantilla</button>
+          <button id="btn-cancelar" type="button" class="hidden w-full py-3 rounded-xl bg-ios-celda dark:bg-ios-celdaOscura text-ios-azul dark:text-ios-azulOscuro text-[17px] active:opacity-60">Cancelar edición</button>
+        </form>
+      </section>
 
-        <!-- Un campo por cada {variable} de la plantilla elegida (los crea ui.js) -->
-        <div id="campos-variables" class="grid gap-3"></div>
+      <!-- Usar plantilla: se ve como una conversación -->
+      <section id="generador" class="grid gap-3">
+        <h2 class="px-4 -mb-1.5 text-[13px] uppercase tracking-wide text-ios-gris">Usar plantilla</h2>
 
-        <button id="btn-generar" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded transition">Generar</button>
-        <p class="text-xs text-slate-400 -mt-1">Vista previa en vivo: se actualiza mientras escribes.</p>
+        <div class="rounded-xl overflow-hidden shadow-sm ring-1 ring-black/5 dark:ring-white/10">
+          <!-- Cabecera del chat -->
+          <div class="flex items-center gap-3 px-3 py-2 bg-ios-celda/95 dark:bg-ios-celdaOscura border-b border-black/5 dark:border-white/10">
+            <div class="w-9 h-9 shrink-0 rounded-full bg-wa-verde/15 text-wa-verdeOscuro dark:text-wa-verde grid place-items-center font-semibold">✦</div>
+            <label class="flex-1 min-w-0">
+              <span class="sr-only">Plantilla</span>
+              <select id="selector" class="celda-input w-full text-[16px] font-semibold truncate cursor-pointer"></select>
+              <span class="block text-[12px] text-ios-gris -mt-0.5">Vista previa · toca para cambiar</span>
+            </label>
+          </div>
 
-        <!-- Resultado: el mensaje final y el botón copiar -->
-        <div class="bg-slate-50 border border-slate-200 rounded p-3 grid gap-2">
-          <p id="mensaje-final" class="text-sm text-slate-700 whitespace-pre-wrap min-h-[1.5rem]"></p>
-          <div class="flex items-center justify-between">
-            <span id="contador-final" class="text-xs text-slate-400"></span>
-            <button id="btn-copiar" class="text-xs text-emerald-700 hover:text-emerald-800">📋 Copiar</button>
+          <!-- Conversación: la burbuja es el mensaje final -->
+          <div class="fondo-chat px-3 py-5 min-h-[140px] flex flex-col items-end gap-1">
+            <div class="burbuja max-w-[88%] rounded-[18px] rounded-br-[4px] px-3 pt-2 pb-1.5 shadow-sm bg-wa-burbuja text-black dark:bg-wa-burbujaOscura dark:text-white [--color-burbuja:#DCF8C6] dark:[--color-burbuja:#005C4B]">
+              <p id="mensaje-final" class="text-[15px] leading-snug whitespace-pre-wrap break-words"></p>
+              <p class="flex items-center justify-end gap-1 text-[11px] text-black/45 dark:text-white/60 mt-0.5">
+                <span id="hora-burbuja"></span>
+                <span class="text-wa-check" aria-hidden="true">✓✓</span>
+              </p>
+            </div>
+            <div class="flex items-center gap-3 pr-1 text-[12px]">
+              <span id="contador-final" class="text-black/45 dark:text-white/50"></span>
+              <button id="btn-copiar" type="button" class="font-medium text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Copiar</button>
+            </div>
           </div>
         </div>
 
-        <label class="grid gap-1 text-xs text-slate-500">
-          Celular (opcional)
-          <input id="telefono" type="tel" placeholder="ej. 987 654 321" class="p-2 border border-slate-300 rounded text-slate-800">
-        </label>
-        <p id="error-envio" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1"></p>
-        <button id="btn-whatsapp" class="bg-[#25D366] hover:brightness-95 text-white font-medium py-2 rounded transition">💬 Enviar por WhatsApp</button>
+        <!-- Un campo por cada {variable} de la plantilla elegida (los crea ui.js) -->
+        <div id="campos-variables" class="grid"></div>
+
+        <div class="bg-ios-celda dark:bg-ios-celdaOscura rounded-xl">
+          <label class="flex items-center gap-3 px-4 py-3">
+            <span class="text-[17px] w-24 shrink-0">Celular</span>
+            <input id="telefono" type="tel" placeholder="987 654 321 (opcional)" autocomplete="off"
+                   class="celda-input flex-1 min-w-0 text-[17px] text-right placeholder:text-ios-gris">
+          </label>
+        </div>
+        <p id="error-envio" class="hidden px-4 text-[13px] text-ios-rojo"></p>
+
+        <div class="grid grid-cols-[1fr_auto] gap-3">
+          <button id="btn-whatsapp" class="py-3 rounded-xl bg-wa-verde text-white text-[17px] font-semibold active:opacity-80 transition">Enviar por WhatsApp</button>
+          <button id="btn-generar" title="Actualizar vista previa" class="px-4 rounded-xl bg-ios-celda dark:bg-ios-celdaOscura text-ios-azul dark:text-ios-azulOscuro text-[17px] active:opacity-60">Generar</button>
+        </div>
       </section>
     </div>
 
-    <!-- Columna derecha: panel de estadísticas + grid de tarjetas (el JS las pinta) -->
+    <!-- ===== Columna derecha: buscar, ordenar, estadísticas y lista ===== -->
     <div class="grid gap-4 content-start">
+
+      <!-- Barra de búsqueda iOS -->
       <div class="relative">
-        <input id="buscador" type="text" placeholder="Filtra por hashtag…"
-               class="w-full p-2 pr-9 border border-slate-300 rounded-lg">
+        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ios-gris" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="buscador" type="text" placeholder="Buscar por hashtag" autocomplete="off"
+               class="w-full pl-9 pr-9 py-2 rounded-xl bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24] text-[17px] placeholder:text-ios-gris outline-none">
         <button id="btn-limpiar-filtro" type="button" title="Limpiar filtro"
-                class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700">✕</button>
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-ios-gris/60 text-white text-[11px] leading-5 text-center active:opacity-60">✕</button>
       </div>
-      <select id="orden" class="w-full p-2 border border-slate-300 rounded-lg">
-        <option value="recientes">Más recientes</option>
-        <option value="antiguas">Más antiguas</option>
-        <option value="titulo">Por título (A–Z)</option>
-      </select>
-      <aside id="panel-stats" class="bg-slate-100 rounded-lg p-3"></aside>
+
+      <!-- Control segmentado: radios dentro de #orden (el evento "change" sube hasta el contenedor) -->
+      <div id="orden" role="radiogroup" aria-label="Ordenar"
+           class="grid grid-cols-3 p-0.5 rounded-[9px] bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24] text-[13px] font-medium">
+        <label class="cursor-pointer">
+          <input type="radio" name="orden" value="recientes" class="peer sr-only" checked>
+          <span class="block text-center py-1.5 rounded-[7px] peer-checked:bg-white peer-checked:shadow dark:peer-checked:bg-[#636366]">Recientes</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="radio" name="orden" value="antiguas" class="peer sr-only">
+          <span class="block text-center py-1.5 rounded-[7px] peer-checked:bg-white peer-checked:shadow dark:peer-checked:bg-[#636366]">Antiguas</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="radio" name="orden" value="titulo" class="peer sr-only">
+          <span class="block text-center py-1.5 rounded-[7px] peer-checked:bg-white peer-checked:shadow dark:peer-checked:bg-[#636366]">A–Z</span>
+        </label>
+      </div>
+
+      <aside id="panel-stats" class="px-1"></aside>
+
       <ul id="listaPlantillas" class="grid gap-3 sm:grid-cols-2"></ul>
 
-      <div class="flex items-center justify-between border-t border-slate-200 pt-3 mt-1">
-        <p id="estado" class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">Listo</p>
-        <span id="aperturas" class="text-xs text-slate-400"></span>
-        <button id="btn-exportar" class="text-xs px-3 py-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition ml-auto mr-2">Exportar (consola)</button>
-        <button id="btn-vaciar" class="text-xs px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50 transition">Vaciar todo</button>
+      <div class="flex flex-wrap items-center gap-3 pt-2 px-1 text-[13px]">
+        <span id="aperturas" class="text-ios-gris"></span>
+        <button id="btn-exportar" class="ml-auto text-ios-azul dark:text-ios-azulOscuro active:opacity-60">Exportar (consola)</button>
+        <button id="btn-vaciar" class="text-ios-rojo active:opacity-60">Vaciar todo</button>
       </div>
     </div>
+  </main>
 
-  </div>
-
-  <div id="modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white p-6 rounded-2xl shadow-xl max-w-sm w-full text-center">
-      <p id="modal-texto" class="text-slate-700 mb-5">¿Seguro?</p>
-      <div class="flex gap-2 justify-center">
-        <button id="modal-cancelar"  class="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Cancelar</button>
-        <button id="modal-confirmar" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">Eliminar</button>
+  <!-- Alerta iOS: título + dos botones separados por líneas finas -->
+  <div id="modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6">
+    <div class="w-[270px] rounded-[14px] overflow-hidden bg-[#F2F2F2]/95 dark:bg-[#252525]/95 backdrop-blur-xl text-center">
+      <p id="modal-texto" class="px-4 pt-5 pb-4 text-[17px] font-semibold leading-snug">¿Seguro?</p>
+      <div class="grid grid-cols-2 border-t border-black/15 dark:border-white/15">
+        <button id="modal-cancelar" class="py-3 text-[17px] text-ios-azul dark:text-ios-azulOscuro border-r border-black/15 dark:border-white/15 active:bg-black/5">Cancelar</button>
+        <button id="modal-confirmar" class="py-3 text-[17px] font-semibold text-ios-rojo active:bg-black/5">Eliminar</button>
       </div>
     </div>
   </div>

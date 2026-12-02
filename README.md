@@ -216,6 +216,21 @@ Cada HU se hizo en su propia rama y se integró a `main` con un Pull Request.
 - **Errores en línea:** en vez de `alert()`, el formulario muestra "Falta el título / el mensaje" en rojo, marca el borde de cada campo vacío y pone el cursor en el primero. El error se va al escribir.
 - **Copiar con aviso:** `navigator.clipboard.writeText` devuelve una promesa; con `async/await` + `try/catch` el botón muestra "✓ ¡Copiado!" (o "No se pudo copiar") y vuelve a su texto a los 1,5 s.
 
+### Rediseño estilo iOS
+*Rama `feature/rediseno-ios`*
+
+Inspirado en las apps de iPhone (no usa logos ni marcas):
+- **Tipografía del sistema** (`-apple-system`, SF Pro en Apple) y la paleta de iOS (`#F2F2F7`, azul `#007AFF`, rojo `#FF3B30`) definida en `tailwind.config`.
+- **Barra superior translúcida** con título grande (`sticky` + `backdrop-blur`).
+- **Listas agrupadas** (*inset grouped*): campos dentro de celdas blancas separadas por líneas finas (`divide-y`), sin bordes.
+- **Vista previa como chat:** fondo con puntitos, burbuja verde con colita (`::after` en CSS), hora y ✓✓. Las variables sin llenar se resaltan en ámbar.
+- **Tarjetas tipo lista de chats:** avatar redondo con la inicial y un color por hashtag (`colorDeTexto()`, función pura), variables resaltadas en verde.
+- **Control segmentado** para ordenar: son radios dentro de `#orden`. El evento `change` de cada radio **burbujea** hasta el contenedor, así que el listener del Lab 16 funciona sin cambios.
+- **Alerta iOS** para confirmar (dos botones separados por líneas) y **modo oscuro automático** con `dark:` (sigue la configuración del sistema).
+- Los errores se marcan con un anillo rojo (`marcarError()`), porque las celdas ya no tienen borde.
+
+Todos los `id` y las clases que usa el JS (`btn-editar`, `btn-eliminar`, `data-id`…) se mantienen: el rediseño solo cambia HTML y clases de Tailwind.
+
 ## Decisiones técnicas clave
 
 1. **Una sola fuente de verdad + `render()`.** Todo vive en `state`. Ningún listener toca el DOM directamente: cambia el estado y llama a `render()`, que redibuja todo y guarda. Así la pantalla, las estadísticas, el selector y `localStorage` nunca se desincronizan.

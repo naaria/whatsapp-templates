@@ -37,6 +37,28 @@ function escaparHTML(texto) {
     .replaceAll("'", "&#39;");
 }
 
+// Colores de sistema de iOS para los avatares
+const COLORES_AVATAR = ["#FF9500", "#34C759", "#007AFF", "#AF52DE", "#FF2D55", "#5AC8FA", "#FF3B30", "#5856D6"];
+
+// Función pura: el mismo hashtag siempre da el mismo color
+function colorDeTexto(texto) {
+  let suma = 0;
+  for (const letra of texto) suma += letra.codePointAt(0);
+  return COLORES_AVATAR[suma % COLORES_AVATAR.length];
+}
+
+// Marca (o desmarca) un campo con error: anillo rojo por dentro
+function marcarError(input, hayError) {
+  input.classList.toggle("ring-2", hayError);
+  input.classList.toggle("ring-inset", hayError);
+  input.classList.toggle("ring-ios-rojo", hayError);
+}
+
+// Pinta cada {variable} de un texto YA escapado con un estilo (no cambia el texto, solo lo envuelve)
+function resaltarVariables(htmlEscapado, clases) {
+  return htmlEscapado.replace(/\{([^{}\s]+)\}/g, `<span class="${clases}">{$1}</span>`);
+}
+
 // Recorta mensajes largos para que la rejilla quede pareja
 function recortar(texto, maximo) {
   return texto.length > maximo ? texto.slice(0, maximo) + "…" : texto;
@@ -51,29 +73,34 @@ export function render() {
       ? "Aún no tienes plantillas. ¡Crea la primera!"
       : "No se encontraron plantillas con ese filtro.";
     lista.innerHTML = `
-      <li class="sm:col-span-2 text-center text-slate-400 py-10">
-        <div class="text-4xl mb-2">📭</div>
-        ${vacio}
+      <li class="sm:col-span-2 text-center py-16">
+        <div class="mx-auto mb-3 w-14 h-14 rounded-full bg-[#767680]/[0.12] grid place-items-center text-2xl">💬</div>
+        <p class="text-[17px] font-semibold">${state.plantillas.length === 0 ? "Sin plantillas" : "Sin resultados"}</p>
+        <p class="text-[15px] text-ios-gris mt-1">${vacio}</p>
       </li>`;
   } else {
     visibles.forEach(function (plantilla) {
       const fechaTexto = new Date(plantilla.fecha).toLocaleDateString("es-PE");   // JSON guarda la fecha como texto → la reconstruimos
       const li = document.createElement("li");
-      li.className = "bg-white p-4 rounded-lg shadow";
+      li.className = "bg-ios-celda dark:bg-ios-celdaOscura rounded-xl p-4 flex gap-3";
       li.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <strong class="text-slate-800">${escaparHTML(plantilla.titulo)}</strong>
-          <span class="text-xs text-slate-400 shrink-0">${fechaTexto}</span>
-        </div>
-        <p class="text-sm text-slate-600 mt-1">${escaparHTML(recortar(plantilla.mensaje, 60))}</p>
-        <div class="flex items-center justify-between mt-2">
-          <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${escaparHTML(plantilla.hashtag)}</span>
-          <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
-        </div>
-        ${plantilla.editadaEl ? `<p class="text-xs text-slate-400 mt-1">✏️ Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</p>` : ""}
-        <div class="flex gap-2 mt-3 pt-2 border-t border-slate-100">
-          <button class="btn-editar text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition" data-id="${plantilla.id}">Editar</button>
-          <button class="btn-eliminar text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition" data-id="${plantilla.id}">Eliminar</button>
+        <div class="w-11 h-11 shrink-0 rounded-full grid place-items-center text-white text-[17px] font-semibold"
+             style="background:${colorDeTexto(plantilla.hashtag)}">${escaparHTML(plantilla.titulo.charAt(0).toUpperCase())}</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline justify-between gap-2">
+            <strong class="text-[17px] font-semibold truncate">${escaparHTML(plantilla.titulo)}</strong>
+            <span class="text-[13px] text-ios-gris shrink-0">${fechaTexto}</span>
+          </div>
+          <p class="text-[15px] leading-snug text-ios-gris mt-0.5">${resaltarVariables(escaparHTML(recortar(plantilla.mensaje, 80)), "text-wa-verdeOscuro dark:text-wa-verde font-medium")}</p>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-[12px]">
+            <span class="px-2 py-0.5 rounded-full bg-wa-verde/15 text-wa-verdeOscuro dark:text-wa-verde font-medium">${escaparHTML(plantilla.hashtag)}</span>
+            <span class="text-ios-gris">${plantilla.mensaje.length} caracteres</span>
+            ${plantilla.editadaEl ? `<span class="text-ios-gris">Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</span>` : ""}
+          </div>
+          <div class="flex gap-5 mt-3 text-[15px]">
+            <button class="btn-editar text-ios-azul dark:text-ios-azulOscuro active:opacity-60" data-id="${plantilla.id}">Editar</button>
+            <button class="btn-eliminar text-ios-rojo active:opacity-60" data-id="${plantilla.id}">Eliminar</button>
+          </div>
         </div>`;
       lista.appendChild(li);                   // 2. agrega un nodo por dato
     });
@@ -83,6 +110,8 @@ export function render() {
   renderStats();                               // las estadísticas nunca quedan desactualizadas
   guardar();                                   // el estado ya cambió, persístelo
   document.getElementById("estado").textContent = state.plantillas.length > 0 ? "Guardado ✓" : "Vacío";
+  document.getElementById("hora-burbuja").textContent =
+    new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });   // hora "de envío" de la burbuja
 }
 
 function renderStats() {
@@ -90,15 +119,15 @@ function renderStats() {
   const porTag = contarPorHashtag(state.plantillas);
   const etiquetas = Object.entries(porTag)
     .map(([hashtag, cantidad]) =>
-      `<span class="text-xs bg-white border border-slate-200 px-2 py-0.5 rounded-full">${escaparHTML(hashtag)} · ${cantidad}</span>`)
+      `<span class="text-[13px] px-2.5 py-1 rounded-full bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24]">${escaparHTML(hashtag)} <span class="text-ios-gris">${cantidad}</span></span>`)
     .join("");
   const top = hashtagMasUsado(porTag);
   document.getElementById("panel-stats").innerHTML = `
     <div class="flex items-center gap-2 flex-wrap">
-      <span class="text-sm font-semibold text-slate-700">${total} plantilla(s)</span>
+      <span class="text-[15px] font-semibold mr-1">${total} ${total === 1 ? "plantilla" : "plantillas"}</span>
       ${etiquetas}
     </div>
-    ${top ? `<p class="text-xs text-slate-500 mt-2">🏆 Más usado: <strong>${escaparHTML(top)}</strong></p>` : ""}`;
+    ${top ? `<p class="text-[13px] text-ios-gris mt-2">Más usado: <strong class="font-semibold text-black dark:text-white">${escaparHTML(top)}</strong></p>` : ""}`;
 }
 
 function renderSelector() {
@@ -186,7 +215,7 @@ function mostrarErrorForm(texto) {
 
 // Al escribir en un campo, su borde rojo se va; si ya no falta nada, el mensaje también
 [inputTitulo, inputMensaje].forEach(input => input.addEventListener("input", function () {
-  input.classList.remove("border-red-400");
+  marcarError(input, false);
   if (inputTitulo.value.trim() && inputMensaje.value.trim()) mostrarErrorForm("");
 }));
 form.addEventListener("submit", function (evento) {
@@ -197,8 +226,8 @@ form.addEventListener("submit", function (evento) {
   // Validación: error en rojo bajo el formulario y borde rojo en cada campo vacío
   const faltaTitulo = tituloTexto.length === 0;
   const faltaMensaje = mensajeTexto.length === 0;
-  inputTitulo.classList.toggle("border-red-400", faltaTitulo);
-  inputMensaje.classList.toggle("border-red-400", faltaMensaje);
+  marcarError(inputTitulo, faltaTitulo);
+  marcarError(inputMensaje, faltaMensaje);
   if (faltaTitulo || faltaMensaje) {
     const faltan = [faltaTitulo && "el título", faltaMensaje && "el mensaje"].filter(Boolean);
     mostrarErrorForm(`Falta ${faltan.join(" y ")}.`);
@@ -253,13 +282,16 @@ function renderCamposVariables() {
   const variables = plantilla ? extraerVariables(plantilla.mensaje) : [];
 
   camposVariables.innerHTML = variables.length === 0
-    ? `<p class="text-xs text-slate-400">${plantilla ? "Esta plantilla no tiene variables." : ""}</p>`
-    : variables.map(variable => `
-        <label class="grid gap-1 text-xs text-slate-500">
-          ${escaparHTML(etiqueta(variable))}
-          <input type="text" data-variable="${escaparHTML(variable)}" value="${escaparHTML(state.valores[variable] ?? "")}"
-                 placeholder="{${escaparHTML(variable)}}" class="p-2 border border-slate-300 rounded text-slate-800">
-        </label>`).join("");
+    ? `<p class="px-4 text-[13px] text-ios-gris">${plantilla ? "Esta plantilla no tiene variables." : ""}</p>`
+    : `<div class="bg-ios-celda dark:bg-ios-celdaOscura rounded-xl divide-y divide-ios-separador/60 dark:divide-ios-separadorOscuro">
+        ${variables.map(variable => `
+          <label class="flex items-center gap-3 px-4 py-3">
+            <span class="text-[17px] w-24 shrink-0 truncate">${escaparHTML(etiqueta(variable))}</span>
+            <input type="text" data-variable="${escaparHTML(variable)}" value="${escaparHTML(state.valores[variable] ?? "")}"
+                   placeholder="{${escaparHTML(variable)}}" autocomplete="off"
+                   class="celda-input flex-1 min-w-0 text-[17px] text-right placeholder:text-ios-gris">
+          </label>`).join("")}
+      </div>`;
 
   actualizarVistaPrevia();
 }
@@ -272,7 +304,11 @@ function actualizarVistaPrevia() {
     contador.textContent = "";
     return;
   }
-  salida.textContent = generarMensajeFinal(plantilla, state.valores);
+  // innerHTML para resaltar en ámbar lo que falta; textContent (Copiar, WhatsApp) sigue dando el texto limpio
+  salida.innerHTML = resaltarVariables(
+    escaparHTML(generarMensajeFinal(plantilla, state.valores)),
+    "px-1 rounded bg-amber-200/80 text-amber-900 dark:bg-amber-400/30 dark:text-amber-100"
+  );
   contador.textContent = `${salida.textContent.length} caracteres`;
 }
 
@@ -292,11 +328,11 @@ const btnCopiar = document.getElementById("btn-copiar");
 btnCopiar.addEventListener("click", async function () {
   try {
     await navigator.clipboard.writeText(salida.textContent);   // writeText devuelve una promesa
-    btnCopiar.textContent = "✓ ¡Copiado!";
+    btnCopiar.textContent = "¡Copiado!";
   } catch {
     btnCopiar.textContent = "No se pudo copiar";              // ej. permiso denegado del navegador
   }
-  setTimeout(() => (btnCopiar.textContent = "📋 Copiar"), 1500);   // vuelve al texto original
+  setTimeout(() => (btnCopiar.textContent = "Copiar"), 1500);   // vuelve al texto original
 });
 
 // ===== HU-B: enviar por WhatsApp =====
@@ -306,7 +342,7 @@ const errorEnvio = document.getElementById("error-envio");
 function mostrarErrorEnvio(texto) {
   errorEnvio.textContent = texto;
   errorEnvio.classList.toggle("hidden", texto === "");
-  inputTelefono.classList.toggle("border-red-400", texto.startsWith("Número"));
+  marcarError(inputTelefono, texto.startsWith("Número"));
 }
 
 document.getElementById("btn-whatsapp").addEventListener("click", function () {
