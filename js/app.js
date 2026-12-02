@@ -9,6 +9,13 @@ function agregarPlantilla(titulo, mensaje, hashtag) {
 // ===== HU2: estado → render =====
 const lista = document.getElementById("listaPlantillas");
 
+// Lab 14 · HU4: qué plantillas mostrar según el filtro (dato derivado)
+function plantillasVisibles() {
+  const filtroTexto = (state.filtro ?? "").toLowerCase();
+  if (filtroTexto === "") return state.plantillas;
+  return state.plantillas.filter(plantilla => plantilla.hashtag.toLowerCase().includes(filtroTexto));
+}
+
 // Logro 2: recorta mensajes largos para que la rejilla quede pareja
 function recortar(texto, maximo) {
   return texto.length > maximo ? texto.slice(0, maximo) + "…" : texto;
@@ -16,7 +23,7 @@ function recortar(texto, maximo) {
 
 function render() {
   lista.innerHTML = "";                       // 1. limpia lo anterior
-  state.plantillas.forEach(function (plantilla) {
+  plantillasVisibles().forEach(function (plantilla) {   // ← antes: state.plantillas.forEach
     const fechaTexto = plantilla.fecha.toLocaleDateString("es-PE");   // Date → texto legible
     const li = document.createElement("li");
     li.className = "bg-white p-4 rounded-lg shadow";
@@ -29,11 +36,99 @@ function render() {
       <div class="flex items-center justify-between mt-2">
         <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${plantilla.hashtag}</span>
         <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
+      </div>
+      <div class="flex gap-2 mt-3 pt-2 border-t border-slate-100">
+        <button class="btn-editar text-xs px-2.5 py-1 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 transition" data-id="${plantilla.id}">Editar</button>
+        <button class="btn-eliminar text-xs px-2.5 py-1 rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition" data-id="${plantilla.id}">Eliminar</button>
       </div>`;
     lista.appendChild(li);                     // 2. agrega un nodo por dato
   });
   renderSelector();                            // el <select> del generador siempre al día
+  renderStats();                               // las estadísticas nunca quedan desactualizadas
 }
+
+// ===== Lab 14 · HU1: eliminar con delegación de eventos =====
+function eliminarPlantilla(id) {
+  if (!confirm("¿Eliminar esta plantilla?")) return;   // Logro 3: aviso simple antes de borrar
+  state.plantillas = state.plantillas.filter(plantilla => plantilla.id !== id);  // sin mutar: filtra
+  render();
+}
+
+// ===== Lab 14 · HU2: editar (mismo listener de la lista) =====
+lista.addEventListener("click", function (evento) {
+  const id = evento.target.dataset.id;                        // lee el data-id
+  if (evento.target.classList.contains("btn-eliminar")) eliminarPlantilla(id);
+  if (evento.target.classList.contains("btn-editar"))   cargarEnFormulario(id);
+});
+
+function cargarEnFormulario(id) {
+  const plantilla = state.plantillas.find(plantilla => plantilla.id === id);
+  titulo.value = plantilla.titulo;
+  mensaje.value = plantilla.mensaje;
+  hashtag.value = plantilla.hashtag;
+  state.editandoId = id;          // recordamos que estamos editando, no creando
+  modoEdicion(true);
+}
+
+// Logro 1: cancelar edición
+const btnGuardar = document.getElementById("btn-guardar");
+const btnCancelar = document.getElementById("btn-cancelar");
+
+function modoEdicion(activo) {
+  btnGuardar.textContent = activo ? "Guardar cambios" : "Agregar plantilla";
+  btnCancelar.classList.toggle("hidden", !activo);
+}
+
+btnCancelar.addEventListener("click", function () {
+  form.reset();
+  state.editandoId = null;
+  modoEdicion(false);
+});
+
+// ===== Lab 14 · HU3: estadísticas con una función pura =====
+function contarPorHashtag(plantillas) {
+  const conteo = {};                              // "caja" vacía
+  plantillas.forEach(function (plantilla) {
+    const elHashtag = plantilla.hashtag;
+    if (conteo[elHashtag]) {
+      conteo[elHashtag] = conteo[elHashtag] + 1;  // si ya existe, suma 1
+    } else {
+      conteo[elHashtag] = 1;                      // si es nuevo, empieza en 1
+    }
+  });
+  return conteo;
+}
+
+// Logro 2: el hashtag con más plantillas (usa el resultado de contarPorHashtag)
+function hashtagMasUsado(conteo) {
+  let ganador = null;
+  for (const [hashtag, cantidad] of Object.entries(conteo)) {
+    if (ganador === null || cantidad > conteo[ganador]) ganador = hashtag;
+  }
+  return ganador;
+}
+
+function renderStats() {
+  const total = state.plantillas.length;
+  const porTag = contarPorHashtag(state.plantillas);
+  const etiquetas = Object.entries(porTag)
+    .map(([hashtag, cantidad]) =>
+      `<span class="text-xs bg-white border border-slate-200 px-2 py-0.5 rounded-full">${hashtag} · ${cantidad}</span>`)
+    .join("");
+  const top = hashtagMasUsado(porTag);
+  document.getElementById("panel-stats").innerHTML = `
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="text-sm font-semibold text-slate-700">${total} plantilla(s)</span>
+      ${etiquetas}
+    </div>
+    ${top ? `<p class="text-xs text-slate-500 mt-2">🏆 Más usado: <strong>${top}</strong></p>` : ""}`;
+}
+
+// ===== Lab 14 · HU4: filtrar por hashtag =====
+document.getElementById("buscador").addEventListener("input", function (evento) {
+  state.filtro = evento.target.value;   // el filtro vive en el estado
+  render();                             // mismo render, datos distintos
+});
 
 // ===== HU3: limpiar y normalizar texto =====
 function normalizarHashtag(texto) {
@@ -52,7 +147,15 @@ form.addEventListener("submit", function (evento) {
     alert("Título y mensaje son obligatorios");
     return;
   }
-  agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(hashtag.value));
+  if (state.editandoId) {
+    state.plantillas = state.plantillas.map(plantilla =>     // actualiza solo esa, sin mutar
+      plantilla.id === state.editandoId ? { ...plantilla, titulo: tituloTexto, mensaje: mensajeTexto, hashtag: normalizarHashtag(hashtag.value) } : plantilla
+    );
+    state.editandoId = null;
+    modoEdicion(false);
+  } else {
+    agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(hashtag.value));
+  }
   render();
   form.reset();
 });

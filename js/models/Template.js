@@ -1,6 +1,7 @@
 // Modelo: qué es una plantilla
 class Template {
   constructor(titulo, mensaje, hashtag) {
+    this.id = crypto.randomUUID();   // ← id único garantizado (un texto)
     this.titulo = titulo;
     this.mensaje = mensaje;
     this.hashtag = hashtag;

@@ -18,7 +18,8 @@
         <input id="titulo"  type="text" placeholder="Título"  class="p-2 border border-slate-300 rounded">
         <input id="hashtag" type="text" placeholder="hashtag" class="p-2 border border-slate-300 rounded">
         <textarea id="mensaje" rows="3" placeholder="Mensaje (usa {nombre} y {producto})" class="p-2 border border-slate-300 rounded"></textarea>
-        <button class="bg-emerald-600 text-white py-2 rounded">Agregar plantilla</button>
+        <button id="btn-guardar" class="bg-emerald-600 text-white py-2 rounded">Agregar plantilla</button>
+        <button id="btn-cancelar" type="button" class="hidden bg-slate-100 text-slate-700 py-2 rounded hover:bg-slate-200">Cancelar edición</button>
       </form>
 
       <section id="generador" class="bg-white p-4 rounded-xl shadow grid gap-3">
@@ -49,8 +50,13 @@
       </section>
     </div>
 
-    <!-- Columna derecha: grid de tarjetas (el JS las pinta; empieza vacío) -->
-    <ul id="listaPlantillas" class="grid gap-3 sm:grid-cols-2 content-start"></ul>
+    <!-- Columna derecha: panel de estadísticas + grid de tarjetas (el JS las pinta) -->
+    <div class="grid gap-4 content-start">
+      <input id="buscador" type="text" placeholder="Filtra por hashtag…"
+             class="w-full p-2 border border-slate-300 rounded-lg">
+      <aside id="panel-stats" class="bg-slate-100 rounded-lg p-3"></aside>
+      <ul id="listaPlantillas" class="grid gap-3 sm:grid-cols-2"></ul>
+    </div>
 
   </div>
 
