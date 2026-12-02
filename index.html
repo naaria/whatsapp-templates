@@ -45,6 +45,29 @@
 </head>
 <body class="font-ios antialiased bg-ios-fondo text-black dark:bg-ios-fondoOscuro dark:text-white min-h-screen">
 
+  <!-- Aviso de problemas: lo llena el script de abajo si la app no puede arrancar -->
+  <div id="aviso-app" hidden style="position:sticky;top:0;z-index:60;background:#FF3B30;color:#fff;padding:12px 16px;font:15px/1.4 -apple-system,system-ui,sans-serif"></div>
+  <noscript><p style="background:#FF3B30;color:#fff;padding:12px 16px">Activa JavaScript para usar la app.</p></noscript>
+  <script>
+    // Script normal (no módulo): corre aunque los módulos fallen, para explicar qué pasó en vez de quedarse callado
+    function mostrarAviso(texto) {
+      var aviso = document.getElementById("aviso-app");
+      aviso.textContent = "⚠️ " + texto;
+      aviso.hidden = false;
+    }
+    if (location.protocol === "file:") {
+      mostrarAviso("Abriste el archivo con doble clic (file://) y así los módulos de JavaScript no cargan. Ábrelo con Live Server o desde https://naaria.github.io/whatsapp-templates/");
+    }
+    window.addEventListener("error", function (e) { mostrarAviso("Error: " + e.message + " (" + (e.filename || "").split("/").pop() + ":" + e.lineno + ")"); });
+    window.addEventListener("unhandledrejection", function (e) { mostrarAviso("Error: " + (e.reason && e.reason.message || e.reason)); });
+    // Si a los 4 s la app no arrancó (app.js marca window.appLista), avisa
+    setTimeout(function () {
+      if (!window.appLista && location.protocol !== "file:") mostrarAviso("La app no terminó de cargar. Recarga con Cmd + Shift + R; si sigue, revisa tu conexión o desactiva bloqueadores de anuncios.");
+    }, 4000);
+    // Evita que el formulario recargue la página si el JS principal no cargó
+    document.addEventListener("submit", function (e) { if (!window.appLista) e.preventDefault(); });
+  </script>
+
   <!-- Barra de navegación translúcida con título grande (estilo iOS) -->
   <header class="sticky top-0 z-40 bg-ios-fondo/80 dark:bg-ios-fondoOscuro/80 backdrop-blur-xl border-b border-black/10 dark:border-white/10">
     <div class="max-w-6xl mx-auto px-5 pt-6 pb-3 flex items-end justify-between gap-4">

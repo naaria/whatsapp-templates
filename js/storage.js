@@ -16,7 +16,17 @@ export function cargar() {
   const guardado = localStorage.getItem(CLAVE);
   if (!guardado) return [];
   try {
-    return JSON.parse(guardado);          // texto → objeto
+    const datos = JSON.parse(guardado);   // texto → objeto
+    if (!Array.isArray(datos)) return []; // algo que no es una lista: no sirve
+    // Repara plantillas guardadas por versiones anteriores (sin id, sin hashtag…)
+    return datos
+      .filter(p => p && typeof p.titulo === "string" && typeof p.mensaje === "string")
+      .map(p => ({
+        ...p,
+        id: p.id ?? crypto.randomUUID(),
+        hashtag: typeof p.hashtag === "string" ? p.hashtag : "#general",
+        fecha: p.fecha ?? new Date(),
+      }));
   } catch (error) {
     console.warn("Datos corruptos, empiezo de cero:", error);
     return [];                            // si falla, no rompas: lista vacía
