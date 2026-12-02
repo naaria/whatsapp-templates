@@ -1,7 +1,7 @@
 // Estado y lógica pura: aquí no se toca el DOM ni localStorage
 import { Template } from "./models/Template.js";
 
-export const state = { plantillas: [], filtro: "", editandoId: null, orden: "recientes" };   // ← la única fuente de verdad
+export const state = { plantillas: [], filtro: "", editandoId: null, orden: "recientes", valores: {} };   // valores = lo escrito en cada {variable}   // ← la única fuente de verdad
 
 export function agregarPlantilla(titulo, mensaje, hashtag) {
   const nueva = new Template(titulo, mensaje, hashtag);
@@ -56,11 +56,20 @@ export function normalizarHashtag(texto) {
   return limpio.startsWith("#") ? limpio : "#" + limpio; // asegura el #
 }
 
-// Si un valor está vacío, la variable se queda visible ({nombre}) para que se note qué falta
-export function generarMensajeFinal(plantilla, valorNombre = "", valorProducto = "") {
-  return plantilla.mensaje
-    .replaceAll("{nombre}", valorNombre || "{nombre}")
-    .replaceAll("{producto}", valorProducto || "{producto}");
+// HU variables dinámicas: {loQueSea} → cualquier texto entre llaves sin espacios
+const PATRON_VARIABLE = /\{([^{}\s]+)\}/g;
+
+// "Hola {nombre}, tu {producto} llegó, {nombre}" → ["nombre", "producto"] (sin repetidos, en orden)
+export function extraerVariables(texto) {
+  const nombres = [...texto.matchAll(PATRON_VARIABLE)].map(coincidencia => coincidencia[1]);
+  return [...new Set(nombres)];
+}
+
+// Reemplaza cada {variable} por su valor; si está vacío, la deja visible para que se note qué falta
+export function generarMensajeFinal(plantilla, valores = {}) {
+  return plantilla.mensaje.replace(PATRON_VARIABLE, (completo, nombre) =>
+    (valores[nombre] ?? "").trim() || completo
+  );
 }
 
 // HU-B: limpia un número peruano → "51987654321", o null si no es válido

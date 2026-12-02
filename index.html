@@ -17,7 +17,7 @@
       <form id="form-plantilla" class="bg-white p-4 rounded-xl shadow grid gap-2">
         <input id="titulo"  type="text" placeholder="Título"  class="p-2 border border-slate-300 rounded">
         <input id="hashtag" type="text" placeholder="hashtag" class="p-2 border border-slate-300 rounded">
-        <textarea id="mensaje" rows="3" placeholder="Mensaje (usa {nombre} y {producto})" class="p-2 border border-slate-300 rounded"></textarea>
+        <textarea id="mensaje" rows="3" placeholder="Mensaje (usa {nombre}, {producto} o cualquier {variable})" class="p-2 border border-slate-300 rounded"></textarea>
         <p id="error-form" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded px-2 py-1"></p>
         <button id="btn-guardar" class="bg-emerald-600 text-white py-2 rounded">Agregar plantilla</button>
         <button id="btn-cancelar" type="button" class="hidden bg-slate-100 text-slate-700 py-2 rounded hover:bg-slate-200">Cancelar edición</button>
@@ -31,15 +31,8 @@
           <select id="selector" class="p-2 border border-slate-300 rounded text-slate-800"></select>
         </label>
 
-        <label class="grid gap-1 text-xs text-slate-500">
-          Nombre real
-          <input id="valorNombre" type="text" placeholder="ej. Ana" class="p-2 border border-slate-300 rounded text-slate-800">
-        </label>
-
-        <label class="grid gap-1 text-xs text-slate-500">
-          Producto (opcional)
-          <input id="valorProducto" type="text" placeholder="ej. zapatillas" class="p-2 border border-slate-300 rounded text-slate-800">
-        </label>
+        <!-- Un campo por cada {variable} de la plantilla elegida (los crea ui.js) -->
+        <div id="campos-variables" class="grid gap-3"></div>
 
         <button id="btn-generar" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded transition">Generar</button>
         <p class="text-xs text-slate-400 -mt-1">Vista previa en vivo: se actualiza mientras escribes.</p>

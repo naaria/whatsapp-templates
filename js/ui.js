@@ -8,6 +8,7 @@ import {
   hashtagMasUsado,
   normalizarHashtag,
   generarMensajeFinal,
+  extraerVariables,
   normalizarTelefono,
   enlaceWhatsApp,
 } from "./state.js";
@@ -106,7 +107,7 @@ function renderSelector() {
     .map(plantilla => `<option value="${plantilla.id}">${escaparHTML(plantilla.titulo)}</option>`)   // value = id (no cambia al borrar u ordenar)
     .join("");
   if (plantillaElegida(elegido)) selector.value = elegido;   // si sigue existiendo, mantenla elegida
-  actualizarVistaPrevia();                        // la plantilla pudo cambiar (editar/eliminar)
+  renderCamposVariables();                        // la plantilla pudo cambiar (editar/eliminar)
 }
 
 // La plantilla del <select>, buscada por id (o undefined si no hay)
@@ -238,7 +239,31 @@ document.getElementById("orden").addEventListener("change", function (evento) {
   render();
 });
 
-// ===== Generador de mensaje (HU-A: vista previa en tiempo real) =====
+// ===== Generador de mensaje (HU-A vista previa + HU variables dinámicas) =====
+const camposVariables = document.getElementById("campos-variables");
+
+// "nombre" → "Nombre"
+function etiqueta(variable) {
+  return variable.charAt(0).toUpperCase() + variable.slice(1);
+}
+
+// Crea un input por cada {variable} de la plantilla elegida
+function renderCamposVariables() {
+  const plantilla = plantillaElegida();
+  const variables = plantilla ? extraerVariables(plantilla.mensaje) : [];
+
+  camposVariables.innerHTML = variables.length === 0
+    ? `<p class="text-xs text-slate-400">${plantilla ? "Esta plantilla no tiene variables." : ""}</p>`
+    : variables.map(variable => `
+        <label class="grid gap-1 text-xs text-slate-500">
+          ${escaparHTML(etiqueta(variable))}
+          <input type="text" data-variable="${escaparHTML(variable)}" value="${escaparHTML(state.valores[variable] ?? "")}"
+                 placeholder="{${escaparHTML(variable)}}" class="p-2 border border-slate-300 rounded text-slate-800">
+        </label>`).join("");
+
+  actualizarVistaPrevia();
+}
+
 function actualizarVistaPrevia() {
   const plantilla = plantillaElegida();                         // la elegida en el select
   const contador = document.getElementById("contador-final");
@@ -247,16 +272,19 @@ function actualizarVistaPrevia() {
     contador.textContent = "";
     return;
   }
-  const nombre = document.getElementById("valorNombre").value.trim();
-  const producto = document.getElementById("valorProducto").value.trim();
-  salida.textContent = generarMensajeFinal(plantilla, nombre, producto);
+  salida.textContent = generarMensajeFinal(plantilla, state.valores);
   contador.textContent = `${salida.textContent.length} caracteres`;
 }
 
-// Cualquier cambio en el generador redibuja la vista previa al instante
-selector.addEventListener("change", actualizarVistaPrevia);
-document.getElementById("valorNombre").addEventListener("input", actualizarVistaPrevia);
-document.getElementById("valorProducto").addEventListener("input", actualizarVistaPrevia);
+// Delegación de eventos (como en la lista): UN listener atiende todos los inputs creados
+camposVariables.addEventListener("input", function (evento) {
+  const variable = evento.target.dataset.variable;
+  if (!variable) return;
+  state.valores[variable] = evento.target.value;   // lo escrito se recuerda aunque cambies de plantilla
+  actualizarVistaPrevia();
+});
+
+selector.addEventListener("change", renderCamposVariables);
 document.getElementById("btn-generar").addEventListener("click", actualizarVistaPrevia);
 
 const btnCopiar = document.getElementById("btn-copiar");
@@ -286,8 +314,8 @@ document.getElementById("btn-whatsapp").addEventListener("click", function () {
   if (!plantilla) return mostrarErrorEnvio("Primero crea una plantilla.");
 
   const mensajeFinal = salida.textContent;
-  const faltantes = mensajeFinal.match(/\{\w+\}/g);                // ¿quedó alguna {variable} sin llenar?
-  if (faltantes) return mostrarErrorEnvio(`Completa: ${[...new Set(faltantes)].join(", ")}`);
+  const faltantes = extraerVariables(mensajeFinal);                // ¿quedó alguna {variable} sin llenar?
+  if (faltantes.length > 0) return mostrarErrorEnvio(`Completa: ${faltantes.map(v => `{${v}}`).join(", ")}`);
 
   const textoTelefono = inputTelefono.value.trim();
   let telefono = "";                                                  // vacío → WhatsApp te deja elegir el contacto

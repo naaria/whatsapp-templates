@@ -191,6 +191,23 @@ Cada HU se hizo en su propia rama y se integró a `main` con un Pull Request.
 
 **Implementación:** dos funciones puras en `state.js`. `normalizarTelefono()` limpia el texto con `.replace(/\D/g, "")` y devuelve `"51987654321"` o `null`. `enlaceWhatsApp()` arma `https://wa.me/<número>?text=<mensaje>` usando `encodeURIComponent` para que los caracteres especiales no rompan el enlace. En `ui.js`, el botón valida (variables pendientes con `.match(/\{\w+\}/g)`, número válido) y solo entonces llama a `window.open`.
 
+### HU-C: Variables dinámicas
+*Rama `feature/hu-variables-dinamicas`*
+
+**Como** vendedor, **quiero** usar cualquier variable en mis plantillas (`{monto}`, `{fecha}`, `{tienda}`…), **para** no estar limitado a `{nombre}` y `{producto}`.
+
+**Criterios de aceptación:**
+- Al elegir una plantilla, aparece un campo por cada `{variable}` distinta de su mensaje (si se repite, un solo campo).
+- La vista previa se actualiza al escribir en cualquiera de esos campos.
+- Lo que escribo se recuerda al cambiar de plantilla (si otra plantilla también usa `{nombre}`, ya aparece lleno).
+- Si la plantilla no tiene variables, se indica; y no se puede enviar por WhatsApp con alguna variable vacía.
+
+**Implementación:**
+- `extraerVariables(texto)` en `state.js` usa la regex `/\{([^{}\s]+)\}/g` con `matchAll` y quita repetidos con `new Set`.
+- `generarMensajeFinal(plantilla, valores)` usa `.replace(regex, callback)`: por cada coincidencia, el callback recibe el nombre de la variable y devuelve su valor (o la deja `{así}` si está vacío).
+- Los valores viven en `state.valores` (un objeto `{ nombre: "Ana", monto: "120" }`).
+- En `ui.js`, `renderCamposVariables()` crea los inputs con `data-variable` y **un solo listener** en el contenedor los atiende a todos (la misma delegación de eventos del Lab 14).
+
 ### Mejoras de calidad
 *Rama `fix/calidad`*
 
