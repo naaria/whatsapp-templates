@@ -38,21 +38,11 @@ function escaparHTML(texto) {
     .replaceAll("'", "&#39;");
 }
 
-// Colores de sistema de iOS para los avatares
-const COLORES_AVATAR = ["#FF9500", "#34C759", "#007AFF", "#AF52DE", "#FF2D55", "#5AC8FA", "#FF3B30", "#5856D6"];
-
-// Función pura: el mismo hashtag siempre da el mismo color
-function colorDeTexto(texto) {
-  let suma = 0;
-  for (const letra of texto) suma += letra.codePointAt(0);
-  return COLORES_AVATAR[suma % COLORES_AVATAR.length];
-}
-
 // Marca (o desmarca) un campo con error: anillo rojo por dentro
 function marcarError(input, hayError) {
   input.classList.toggle("ring-2", hayError);
   input.classList.toggle("ring-inset", hayError);
-  input.classList.toggle("ring-ios-rojo", hayError);
+  input.classList.toggle("ring-accent", hayError);
 }
 
 // Pinta cada {variable} de un texto YA escapado con un estilo (no cambia el texto, solo lo envuelve)
@@ -93,34 +83,33 @@ export function render() {
       ? "Aún no tienes plantillas. ¡Crea la primera!"
       : "No se encontraron plantillas con ese filtro.";
     lista.innerHTML = `
-      <li class="sm:col-span-2 text-center py-16">
-        <div class="mx-auto mb-3 w-14 h-14 rounded-full bg-[#767680]/[0.12] grid place-items-center text-2xl">💬</div>
-        <p class="text-[17px] font-semibold">${state.plantillas.length === 0 ? "Sin plantillas" : "Sin resultados"}</p>
-        <p class="text-[15px] text-ios-gris mt-1">${vacio}</p>
+      <li class="sm:col-span-2 text-center py-16 rounded-card border border-dashed border-line bg-surface">
+        <img src="assets/iso-enterx.png" alt="" class="mx-auto mb-4 w-12 h-12 object-contain">
+        <p class="text-[17px] font-semibold tracking-[-0.01em]">${state.plantillas.length === 0 ? "Sin plantillas" : "Sin resultados"}</p>
+        <p class="text-[15px] text-muted mt-1">${vacio}</p>
       </li>`;
   } else {
     visibles.forEach(function (plantilla) {
       const fechaTexto = new Date(plantilla.fecha).toLocaleDateString("es-PE");   // JSON guarda la fecha como texto → la reconstruimos
       const li = document.createElement("li");
-      li.className = "bg-ios-celda dark:bg-ios-celdaOscura rounded-xl p-4 flex gap-3";
+      li.className = "bg-surface border border-line rounded-card p-4 flex gap-3 hover:border-ink-600 transition";
       li.innerHTML = `
-        <div class="w-11 h-11 shrink-0 rounded-full grid place-items-center text-white text-[17px] font-semibold"
-             style="background:${colorDeTexto(plantilla.hashtag)}">${escaparHTML(inicial(plantilla.titulo))}</div>
+        <div class="w-10 h-10 shrink-0 rounded-full bg-ink text-white grid place-items-center text-[15px] font-semibold">${escaparHTML(inicial(plantilla.titulo))}</div>
         <div class="flex-1 min-w-0">
           <div class="flex items-baseline justify-between gap-2">
-            <strong class="text-[17px] font-semibold truncate">${escaparHTML(plantilla.titulo)}</strong>
-            <span class="text-[13px] text-ios-gris shrink-0">${fechaTexto}</span>
+            <strong class="text-[16px] font-semibold tracking-[-0.01em] truncate">${escaparHTML(plantilla.titulo)}</strong>
+            <span class="font-mono text-[11px] text-label shrink-0">${fechaTexto}</span>
           </div>
-          <p class="text-[15px] leading-snug text-ios-gris mt-0.5">${resaltarVariables(escaparHTML(recortar(sinFormato(plantilla.mensaje), 80)), "text-wa-verdeOscuro dark:text-wa-verde font-medium")}</p>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-[12px]">
-            <span class="px-2 py-0.5 rounded-full bg-wa-verde/15 text-wa-verdeOscuro dark:text-wa-verde font-medium">${escaparHTML(plantilla.hashtag)}</span>
-            ${plantilla.atajo ? `<span class="font-mono text-ios-gris">${escaparHTML(plantilla.atajo)}</span>` : ""}
-            <span class="text-ios-gris">${plantilla.mensaje.length} caracteres</span>
-            ${plantilla.editadaEl ? `<span class="text-ios-gris">Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</span>` : ""}
+          <p class="text-[14px] leading-snug text-muted mt-1">${resaltarVariables(escaparHTML(recortar(sinFormato(plantilla.mensaje), 80)), "font-mono text-[12px] text-ink bg-surface-100 px-1 rounded")}</p>
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2.5 font-mono text-[11px]">
+            <span class="px-2 py-0.5 rounded-full border border-line text-ink">${escaparHTML(plantilla.hashtag)}</span>
+            ${plantilla.atajo ? `<span class="text-ink">${escaparHTML(plantilla.atajo)}</span>` : ""}
+            <span class="text-label">${plantilla.mensaje.length} car.</span>
+            ${plantilla.editadaEl ? `<span class="text-label">Editada ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</span>` : ""}
           </div>
-          <div class="flex gap-5 mt-3 text-[15px]">
-            <button class="btn-editar text-ios-azul dark:text-ios-azulOscuro active:opacity-60" data-id="${plantilla.id}">Editar</button>
-            <button class="btn-eliminar text-ios-rojo active:opacity-60" data-id="${plantilla.id}">Eliminar</button>
+          <div class="flex gap-5 mt-3 pt-3 border-t border-line font-mono text-[11px] uppercase tracking-label">
+            <button class="btn-editar text-ink hover:text-accent transition" data-id="${plantilla.id}">Editar</button>
+            <button class="btn-eliminar text-label hover:text-accent transition" data-id="${plantilla.id}">Eliminar</button>
           </div>
         </div>`;
       lista.appendChild(li);                   // 2. agrega un nodo por dato
@@ -140,15 +129,15 @@ function renderStats() {
   const porTag = contarPorHashtag(state.plantillas);
   const etiquetas = Object.entries(porTag)
     .map(([hashtag, cantidad]) =>
-      `<span class="text-[13px] px-2.5 py-1 rounded-full bg-[#767680]/[0.12] dark:bg-[#767680]/[0.24]">${escaparHTML(hashtag)} <span class="text-ios-gris">${cantidad}</span></span>`)
+      `<span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-line">${escaparHTML(hashtag)} <span class="text-label">${cantidad}</span></span>`)
     .join("");
   const top = hashtagMasUsado(porTag);
   document.getElementById("panel-stats").innerHTML = `
     <div class="flex items-center gap-2 flex-wrap">
-      <span class="text-[15px] font-semibold mr-1">${total} ${total === 1 ? "plantilla" : "plantillas"}</span>
+      <span class="text-[15px] font-semibold tracking-[-0.01em] mr-1">${total} ${total === 1 ? "plantilla" : "plantillas"}</span>
       ${etiquetas}
     </div>
-    ${top ? `<p class="text-[13px] text-ios-gris mt-2">Más usado: <strong class="font-semibold text-black dark:text-white">${escaparHTML(top)}</strong></p>` : ""}`;
+    ${top ? `<p class="font-mono text-[11px] uppercase tracking-label text-label mt-2.5">Más usado · <span class="text-ink normal-case tracking-normal">${escaparHTML(top)}</span></p>` : ""}`;
 }
 
 function renderSelector() {
@@ -304,14 +293,14 @@ function renderCamposVariables() {
   const variables = plantilla ? extraerVariables(plantilla.mensaje) : [];
 
   camposVariables.innerHTML = variables.length === 0
-    ? `<p class="px-4 text-[13px] text-ios-gris">${plantilla ? "Esta plantilla no tiene variables." : ""}</p>`
-    : `<div class="bg-ios-celda dark:bg-ios-celdaOscura rounded-xl divide-y divide-ios-separador/60 dark:divide-ios-separadorOscuro">
+    ? `<p class="px-1 text-[13px] text-muted">${plantilla ? "Esta plantilla no tiene variables." : ""}</p>`
+    : `<div class="bg-surface rounded-card border border-line divide-y divide-line">
         ${variables.map(variable => `
           <label class="flex items-center gap-3 px-4 py-3">
-            <span class="text-[17px] w-24 shrink-0 truncate">${escaparHTML(etiqueta(variable))}</span>
+            <span class="text-[15px] w-28 shrink-0 truncate">${escaparHTML(etiqueta(variable))}</span>
             <input type="text" data-variable="${escaparHTML(variable)}" value="${escaparHTML(state.valores[variable] ?? "")}"
                    placeholder="{${escaparHTML(variable)}}" autocomplete="off"
-                   class="celda-input flex-1 min-w-0 text-[17px] text-right placeholder:text-ios-gris">
+                   class="celda-input flex-1 min-w-0 text-[15px] text-right placeholder:text-label">
           </label>`).join("")}
       </div>`;
 
@@ -335,7 +324,7 @@ function actualizarVistaPrevia() {
   // innerHTML para mostrar *negritas* y resaltar en ámbar lo que falta
   salida.innerHTML = resaltarVariables(
     formatoWhatsApp(escaparHTML(mensajeActual)),
-    "px-1 rounded bg-amber-200/80 text-amber-900 dark:bg-amber-400/30 dark:text-amber-100"
+    "font-mono text-[13px] text-accent underline decoration-dotted underline-offset-2"
   );
   contador.textContent = `${mensajeActual.length} caracteres`;
 }

@@ -1,4 +1,4 @@
-# Plantillas WhatsApp
+# Plantillas comerciales · EnterX
 
 Gestor de plantillas de mensajes para WhatsApp (Bootcamp · Módulo 4). Creas plantillas con variables como `{nombre}`, las ves como tarjetas y generas el mensaje final listo para copiar.
 
@@ -225,6 +225,17 @@ Cada HU se hizo en su propia rama y se integró a `main` con un Pull Request.
 - El buscador ahora encuentra por hashtag, título **o** atajo (`/medios`).
 - **Formato de WhatsApp:** la burbuja muestra `*negrita*`, `_cursiva_` y `~tachado~` como en WhatsApp. Lo que se copia y se envía es el texto original (`mensajeActual`), con sus asteriscos, para que WhatsApp aplique el formato.
 - Las plantillas importadas viven solo en el `localStorage` del navegador: no se suben al repositorio.
+
+### Línea gráfica de EnterX
+*Rama `feature/marca-enterx`*
+
+La app se usa en el área comercial de EnterX, así que sigue su manual de marca (reemplaza la paleta del rediseño iOS):
+- **Paleta:** negro `#0D0D0D`, blancos y grises (`#F7F7F7`, `#EDEDED`, `#E6E6E6`) y **un solo acento rojo `#D9281A`**, usado con moderación: el botón principal (Enviar por WhatsApp), el punto del título, los ✓✓ y los avisos. Sin degradados ni colores extra.
+- **Tipografía:** Geist para textos y Geist Mono en mayúsculas espaciadas para etiquetas (`01 · Nueva plantilla`), como en el manual.
+- **Logo:** el logo completo va en la cabecera negra (el manual pide fondo oscuro); el isotipo se usa en el chat, el estado vacío y como ícono de la pestaña.
+- **Chat de vista previa:** fondo negro con puntos (la "X" de la marca es un conjunto de puntos) y burbuja blanca. Las variables por llenar se marcan en rojo punteado.
+- Avatares de las tarjetas en negro: los colores por hashtag se quitaron porque el manual no permite colores adicionales.
+- Las columnas usan `grid-cols-1` (`minmax(0, 1fr)`) para que un título largo en el `<select>` no desborde la pantalla en el celular.
 
 ### Rediseño estilo iOS
 *Rama `feature/rediseno-ios`*
