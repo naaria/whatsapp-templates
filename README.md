@@ -191,6 +191,14 @@ Cada HU se hizo en su propia rama y se integró a `main` con un Pull Request.
 
 **Implementación:** dos funciones puras en `state.js`. `normalizarTelefono()` limpia el texto con `.replace(/\D/g, "")` y devuelve `"51987654321"` o `null`. `enlaceWhatsApp()` arma `https://wa.me/<número>?text=<mensaje>` usando `encodeURIComponent` para que los caracteres especiales no rompan el enlace. En `ui.js`, el botón valida (variables pendientes con `.match(/\{\w+\}/g)`, número válido) y solo entonces llama a `window.open`.
 
+### Mejoras de calidad
+*Rama `fix/calidad`*
+
+- **Seguridad (XSS):** el título, el mensaje y el hashtag se pintan con `innerHTML`. Antes, una plantilla con `<img src=x onerror=...>` ejecutaba código. Ahora `escaparHTML()` convierte `< > & " '` en entidades (`&lt;`…) y el texto se muestra tal cual, sin ejecutarse.
+- **Selector por id:** el `<select>` del generador usaba la posición en el array (`value="0"`). Al borrar una plantilla, las posiciones se corrían y la elegida cambiaba a otra. Ahora usa `plantilla.id` y `plantillaElegida()` la busca con `find`.
+- **Errores en línea:** en vez de `alert()`, el formulario muestra "Falta el título / el mensaje" en rojo, marca el borde de cada campo vacío y pone el cursor en el primero. El error se va al escribir.
+- **Copiar con aviso:** `navigator.clipboard.writeText` devuelve una promesa; con `async/await` + `try/catch` el botón muestra "✓ ¡Copiado!" (o "No se pudo copiar") y vuelve a su texto a los 1,5 s.
+
 ## Decisiones técnicas clave
 
 1. **Una sola fuente de verdad + `render()`.** Todo vive en `state`. Ningún listener toca el DOM directamente: cambia el estado y llama a `render()`, que redibuja todo y guarda. Así la pantalla, las estadísticas, el selector y `localStorage` nunca se desincronizan.

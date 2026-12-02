@@ -25,6 +25,17 @@ const modal = document.getElementById("modal");
 
 // ===== Render: estado → pantalla =====
 
+// Seguridad: convierte < > & " ' en texto inofensivo antes de meterlo en innerHTML.
+// Sin esto, una plantilla con <img src=x onerror=alert(1)> ejecutaría código (XSS).
+function escaparHTML(texto) {
+  return String(texto)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
 // Recorta mensajes largos para que la rejilla quede pareja
 function recortar(texto, maximo) {
   return texto.length > maximo ? texto.slice(0, maximo) + "…" : texto;
@@ -50,12 +61,12 @@ export function render() {
       li.className = "bg-white p-4 rounded-lg shadow";
       li.innerHTML = `
         <div class="flex items-start justify-between gap-2">
-          <strong class="text-slate-800">${plantilla.titulo}</strong>
+          <strong class="text-slate-800">${escaparHTML(plantilla.titulo)}</strong>
           <span class="text-xs text-slate-400 shrink-0">${fechaTexto}</span>
         </div>
-        <p class="text-sm text-slate-600 mt-1">${recortar(plantilla.mensaje, 60)}</p>
+        <p class="text-sm text-slate-600 mt-1">${escaparHTML(recortar(plantilla.mensaje, 60))}</p>
         <div class="flex items-center justify-between mt-2">
-          <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${plantilla.hashtag}</span>
+          <span class="inline-block text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">${escaparHTML(plantilla.hashtag)}</span>
           <span class="text-xs text-slate-400">${plantilla.mensaje.length} caracteres</span>
         </div>
         ${plantilla.editadaEl ? `<p class="text-xs text-slate-400 mt-1">✏️ Editada el ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</p>` : ""}
@@ -78,7 +89,7 @@ function renderStats() {
   const porTag = contarPorHashtag(state.plantillas);
   const etiquetas = Object.entries(porTag)
     .map(([hashtag, cantidad]) =>
-      `<span class="text-xs bg-white border border-slate-200 px-2 py-0.5 rounded-full">${hashtag} · ${cantidad}</span>`)
+      `<span class="text-xs bg-white border border-slate-200 px-2 py-0.5 rounded-full">${escaparHTML(hashtag)} · ${cantidad}</span>`)
     .join("");
   const top = hashtagMasUsado(porTag);
   document.getElementById("panel-stats").innerHTML = `
@@ -86,16 +97,21 @@ function renderStats() {
       <span class="text-sm font-semibold text-slate-700">${total} plantilla(s)</span>
       ${etiquetas}
     </div>
-    ${top ? `<p class="text-xs text-slate-500 mt-2">🏆 Más usado: <strong>${top}</strong></p>` : ""}`;
+    ${top ? `<p class="text-xs text-slate-500 mt-2">🏆 Más usado: <strong>${escaparHTML(top)}</strong></p>` : ""}`;
 }
 
 function renderSelector() {
   const elegido = selector.value;                 // recuerda cuál estaba elegido antes de redibujar
   selector.innerHTML = state.plantillas
-    .map((plantilla, indice) => `<option value="${indice}">${plantilla.titulo}</option>`)   // value = posición en el array
+    .map(plantilla => `<option value="${plantilla.id}">${escaparHTML(plantilla.titulo)}</option>`)   // value = id (no cambia al borrar u ordenar)
     .join("");
-  if (elegido !== "" && state.plantillas[Number(elegido)]) selector.value = elegido;   // si sigue existiendo, mantenlo
+  if (plantillaElegida(elegido)) selector.value = elegido;   // si sigue existiendo, mantenla elegida
   actualizarVistaPrevia();                        // la plantilla pudo cambiar (editar/eliminar)
+}
+
+// La plantilla del <select>, buscada por id (o undefined si no hay)
+function plantillaElegida(id = selector.value) {
+  return state.plantillas.find(plantilla => plantilla.id === id);
 }
 
 // ===== Modal de confirmación propio =====
@@ -154,20 +170,41 @@ lista.addEventListener("click", function (evento) {
 
 btnCancelar.addEventListener("click", function () {
   form.reset();
+  mostrarErrorForm("");
   state.editandoId = null;
   modoEdicion(false);
 });
 
 // ===== Formulario: crear o actualizar =====
+const errorForm = document.getElementById("error-form");
+
+function mostrarErrorForm(texto) {
+  errorForm.textContent = texto;
+  errorForm.classList.toggle("hidden", texto === "");
+}
+
+// Al escribir en un campo, su borde rojo se va; si ya no falta nada, el mensaje también
+[inputTitulo, inputMensaje].forEach(input => input.addEventListener("input", function () {
+  input.classList.remove("border-red-400");
+  if (inputTitulo.value.trim() && inputMensaje.value.trim()) mostrarErrorForm("");
+}));
 form.addEventListener("submit", function (evento) {
   evento.preventDefault();
   const tituloTexto = inputTitulo.value.trim();
   const mensajeTexto = inputMensaje.value.trim();
 
-  if (tituloTexto.length === 0 || mensajeTexto.length === 0) {              // validación
-    alert("Título y mensaje son obligatorios");
+  // Validación: error en rojo bajo el formulario y borde rojo en cada campo vacío
+  const faltaTitulo = tituloTexto.length === 0;
+  const faltaMensaje = mensajeTexto.length === 0;
+  inputTitulo.classList.toggle("border-red-400", faltaTitulo);
+  inputMensaje.classList.toggle("border-red-400", faltaMensaje);
+  if (faltaTitulo || faltaMensaje) {
+    const faltan = [faltaTitulo && "el título", faltaMensaje && "el mensaje"].filter(Boolean);
+    mostrarErrorForm(`Falta ${faltan.join(" y ")}.`);
+    (faltaTitulo ? inputTitulo : inputMensaje).focus();     // lleva al usuario al primer campo vacío
     return;
   }
+  mostrarErrorForm("");
 
   if (state.editandoId) {
     state.plantillas = state.plantillas.map(plantilla =>     // actualiza solo esa, sin mutar
@@ -203,7 +240,7 @@ document.getElementById("orden").addEventListener("change", function (evento) {
 
 // ===== Generador de mensaje (HU-A: vista previa en tiempo real) =====
 function actualizarVistaPrevia() {
-  const plantilla = state.plantillas[Number(selector.value)];   // la elegida en el select
+  const plantilla = plantillaElegida();                         // la elegida en el select
   const contador = document.getElementById("contador-final");
   if (!plantilla) {                                             // aún no hay plantillas
     salida.textContent = "Primero crea una plantilla.";
@@ -222,8 +259,16 @@ document.getElementById("valorNombre").addEventListener("input", actualizarVista
 document.getElementById("valorProducto").addEventListener("input", actualizarVistaPrevia);
 document.getElementById("btn-generar").addEventListener("click", actualizarVistaPrevia);
 
-document.getElementById("btn-copiar").addEventListener("click", function () {
-  navigator.clipboard.writeText(salida.textContent);
+const btnCopiar = document.getElementById("btn-copiar");
+
+btnCopiar.addEventListener("click", async function () {
+  try {
+    await navigator.clipboard.writeText(salida.textContent);   // writeText devuelve una promesa
+    btnCopiar.textContent = "✓ ¡Copiado!";
+  } catch {
+    btnCopiar.textContent = "No se pudo copiar";              // ej. permiso denegado del navegador
+  }
+  setTimeout(() => (btnCopiar.textContent = "📋 Copiar"), 1500);   // vuelve al texto original
 });
 
 // ===== HU-B: enviar por WhatsApp =====
@@ -237,7 +282,7 @@ function mostrarErrorEnvio(texto) {
 }
 
 document.getElementById("btn-whatsapp").addEventListener("click", function () {
-  const plantilla = state.plantillas[Number(selector.value)];
+  const plantilla = plantillaElegida();
   if (!plantilla) return mostrarErrorEnvio("Primero crea una plantilla.");
 
   const mensajeFinal = salida.textContent;
