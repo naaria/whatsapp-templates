@@ -82,6 +82,8 @@ Además, `fecha.toLocaleDateString("es-PE")` convierte la fecha en texto legible
 - ✅ Mensajes largos recortados con `.slice()`.
 - ✅ Variables `{nombre}` y `{producto}` encadenando `.replaceAll()`.
 
+> **Cambio posterior:** los campos fijos `#valorNombre` y `#valorProducto` de este lab se reemplazaron en la **HU-C (variables dinámicas)**: ahora la app crea un campo por cada `{variable}` que tenga la plantilla. La idea del lab sigue igual: sustituir cada variable por su valor real.
+
 ## Lab 14 · Interacción y datos derivados
 
 ### Delegación de eventos
@@ -237,8 +239,10 @@ La app se usa en el área comercial de EnterX, así que sigue su manual de marca
 - Avatares de las tarjetas en negro: los colores por hashtag se quitaron porque el manual no permite colores adicionales.
 - Las columnas usan `grid-cols-1` (`minmax(0, 1fr)`) para que un título largo en el `<select>` no desborde la pantalla en el celular.
 
-### Rediseño estilo iOS
+### Rediseño estilo iOS (reemplazado)
 *Rama `feature/rediseno-ios`*
+
+> **Reemplazado** por la [línea gráfica de EnterX](#línea-gráfica-de-enterx): se mantuvieron la estructura (listas agrupadas, chat de vista previa, control segmentado) y la lógica, pero los colores de iOS y el verde de WhatsApp se cambiaron por la paleta de la marca. Se deja esta sección como historial.
 
 Inspirado en las apps de iPhone (no usa logos ni marcas):
 - **Tipografía del sistema** (`-apple-system`, SF Pro en Apple) y la paleta de iOS (`#F2F2F7`, azul `#007AFF`, rojo `#FF3B30`) definida en `tailwind.config`.
