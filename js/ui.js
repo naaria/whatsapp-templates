@@ -87,6 +87,7 @@ export function render() {
     const idElegida = plantillaElegida()?.id ?? state.plantillas[0]?.id;
     visibles.forEach(function (plantilla) {
       const elegida = plantilla.id === idElegida;
+      const fechaTexto = new Date(plantilla.fecha).toLocaleDateString("es-PE");   // JSON guarda la fecha como texto → la reconstruimos
       const li = document.createElement("li");
       li.dataset.id = plantilla.id;                       // clic en la fila → usar esta plantilla
       li.className = `group relative px-4 py-3.5 cursor-pointer transition ${elegida ? "bg-surface-50" : "hover:bg-surface-50"}`;
@@ -101,7 +102,7 @@ export function render() {
           </span>
         </div>
         <p class="mt-1 text-[13px] leading-snug text-muted truncate">${resaltarVariables(escaparHTML(recortar(sinFormato(plantilla.mensaje), 120)), "text-ink")}</p>
-        <p class="mt-1.5 font-mono text-[11px] text-label">${escaparHTML(plantilla.hashtag)}</p>`;
+        <p class="mt-1.5 font-mono text-[11px] text-label">${escaparHTML(plantilla.hashtag)} · ${fechaTexto} · ${plantilla.mensaje.length} car.</p>`;
       lista.appendChild(li);                   // 2. agrega un nodo por dato
     });
   }
