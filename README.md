@@ -15,13 +15,15 @@ Gestor de plantillas de mensajes para WhatsApp (Bootcamp · Módulo 4). Creas pl
 
 ## Flujo completo (capturas)
 
+La pantalla sigue el flujo de uso: a la izquierda la **biblioteca** de plantillas; a la derecha el panel **1 Elige · 2 Completa · 3 Envía**.
+
 | | |
 |---|---|
-| **1. App vacía:** mensaje de bienvenida en vez de pantalla en blanco.<br>![App vacía](docs/01-vacio.png) | **2. Crear:** título, hashtag con espacios y mayúsculas (`  Ventas `) y mensaje con variables.<br>![Crear plantilla](docs/02-crear.png) |
-| **3. Lista + estadísticas:** el hashtag quedó normalizado (`#ventas`); el panel cuenta 2 #ventas y 1 #soporte.<br>![Lista y estadísticas](docs/03-lista-stats.png) | **4. Editar:** los datos se cargan en el formulario y aparece "Cancelar edición".<br>![Editar](docs/04-editar.png) |
-| **5. Filtrar y ordenar:** `vent` deja solo las #ventas, ordenadas de más antigua a más reciente. Las estadísticas siguen contando el total.<br>![Filtrar y ordenar](docs/05-filtrar-ordenar.png) | **6. Vista previa en vivo (HU-A):** con "Ana" escrito, `{producto}` sigue visible porque falta llenarlo.<br>![Vista previa](docs/06-vista-previa-incompleta.png) |
+| **1. App vacía:** mensaje de bienvenida que dice qué hacer.<br>![App vacía](docs/01-vacio.png) | **2. Crear:** «+ Nueva» abre el formulario. El hashtag `  Ventas ` (con espacios y mayúscula) se guardará limpio.<br>![Crear plantilla](docs/02-crear.png) |
+| **3. Lista + estadísticas:** los hashtags con su conteo son también filtros; el punto rojo marca el más usado.<br>![Lista y estadísticas](docs/03-lista-stats.png) | **4. Editar:** el formulario se abre con los datos (Guardar cambios / Cancelar).<br>![Editar](docs/04-editar.png) |
+| **5. Filtrar y ordenar:** `vent` deja solo las #ventas, de la más antigua a la más reciente.<br>![Filtrar y ordenar](docs/05-filtrar-ordenar.png) | **6. Vista previa en vivo (HU-A):** clic en la fila y queda elegida; con «Ana» escrito, `{producto}` se marca porque falta.<br>![Vista previa](docs/06-vista-previa-incompleta.png) |
 | **7. Validación (HU-B):** no deja enviar con variables sin llenar ni con un número inválido.<br>![Error](docs/07-error.png) | **8. Listo para enviar (HU-B):** mensaje completo, número válido y botón de WhatsApp.<br>![Listo para enviar](docs/08-listo-para-enviar.png) |
-| **9. Confirmar antes de borrar:** modal propio con Cancelar / Eliminar.<br>![Modal](docs/09-modal.png) | **10. Persistencia:** tras recargar, las plantillas (con su fecha y la marca de editada) siguen ahí.<br>![Tras recargar](docs/10-tras-recargar.png) |
+| **9. Confirmar antes de borrar:** modal propio con Cancelar / Eliminar.<br>![Modal](docs/09-modal.png) | **10. Persistencia:** tras recargar, las plantillas siguen ahí.<br>![Tras recargar](docs/10-tras-recargar.png) |
 
 ## Arquitectura modular (ESM)
 
@@ -238,6 +240,16 @@ La app se usa en el área comercial de EnterX, así que sigue su manual de marca
 - **Chat de vista previa:** fondo negro con puntos (la "X" de la marca es un conjunto de puntos) y burbuja blanca. Las variables por llenar se marcan en rojo punteado.
 - Avatares de las tarjetas en negro: los colores por hashtag se quitaron porque el manual no permite colores adicionales.
 - Las columnas usan `grid-cols-1` (`minmax(0, 1fr)`) para que un título largo en el `<select>` no desborde la pantalla en el celular.
+
+### Diseño minimalista y flujo en 3 pasos
+*Rama `feature/minimalista`*
+
+Para que la app sea fácil de usar (y de presentar) sin saturar la pantalla:
+- **Flujo visible:** el panel de la derecha está numerado **1 Elige · 2 Completa · 3 Envía**.
+- **Clic en la fila = usar la plantilla:** la fila elegida se marca con una barra roja. Usa la misma delegación de eventos de la lista (`closest("li[data-id]")`); en celular baja solo hasta el panel.
+- **Formulario plegado:** «+ Nueva» lo abre; al guardar se cierra y la plantilla nueva queda elegida. «Editar» lo abre con los datos.
+- **Estadísticas = filtros:** cada hashtag muestra su conteo (`contarPorHashtag`) y un clic lo pone como filtro; el punto rojo marca el más usado (`hashtagMasUsado`).
+- **Filas limpias:** título, atajo, una línea del mensaje y el hashtag. Editar/Eliminar aparecen al pasar el mouse (en celular siempre visibles).
 
 ### Rediseño estilo iOS (reemplazado)
 *Rama `feature/rediseno-ios`*
