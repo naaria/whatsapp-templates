@@ -58,11 +58,6 @@ function formatoWhatsApp(htmlEscapado) {
     .replace(/~([^~\n]+)~/g, "<s>$1</s>");
 }
 
-// Primera LETRA del título para el avatar ("01 · Solicitud" → "S"); \p{L} = cualquier letra, con tildes
-function inicial(titulo) {
-  return (titulo.match(/\p{L}/u)?.[0] ?? "#").toUpperCase();
-}
-
 // Vista de la tarjeta en texto plano (como la lista de chats): sin * ni ~,
 // así un recorte con .slice() no deja un asterisco suelto
 function sinFormato(texto) {
@@ -80,38 +75,33 @@ export function render() {
 
   if (visibles.length === 0) {                // estado vacío amigable
     const vacio = state.plantillas.length === 0
-      ? "Aún no tienes plantillas. ¡Crea la primera!"
+      ? "Aún no tienes plantillas. Pulsa «+ Nueva» para crear la primera."
       : "No se encontraron plantillas con ese filtro.";
     lista.innerHTML = `
-      <li class="sm:col-span-2 text-center py-16 rounded-card border border-dashed border-line bg-surface">
-        <img src="assets/iso-enterx.png" alt="" class="mx-auto mb-4 w-12 h-12 object-contain">
-        <p class="text-[17px] font-semibold tracking-[-0.01em]">${state.plantillas.length === 0 ? "Sin plantillas" : "Sin resultados"}</p>
-        <p class="text-[15px] text-muted mt-1">${vacio}</p>
+      <li class="px-6 py-14 text-center">
+        <img src="assets/iso-enterx.png" alt="" class="mx-auto mb-3 w-10 h-10 object-contain">
+        <p class="text-[15px] text-muted">${vacio}</p>
       </li>`;
   } else {
+    // La que está en el panel "Usar" (si aún no hay ninguna, el <select> tomará la primera)
+    const idElegida = plantillaElegida()?.id ?? state.plantillas[0]?.id;
     visibles.forEach(function (plantilla) {
-      const fechaTexto = new Date(plantilla.fecha).toLocaleDateString("es-PE");   // JSON guarda la fecha como texto → la reconstruimos
+      const elegida = plantilla.id === idElegida;
       const li = document.createElement("li");
-      li.className = "bg-surface border border-line rounded-card p-4 flex gap-3 hover:border-ink-600 transition";
+      li.dataset.id = plantilla.id;                       // clic en la fila → usar esta plantilla
+      li.className = `group relative px-4 py-3.5 cursor-pointer transition ${elegida ? "bg-surface-50" : "hover:bg-surface-50"}`;
       li.innerHTML = `
-        <div class="w-10 h-10 shrink-0 rounded-full bg-ink text-white grid place-items-center text-[15px] font-semibold">${escaparHTML(inicial(plantilla.titulo))}</div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-baseline justify-between gap-2">
-            <strong class="text-[16px] font-semibold tracking-[-0.01em] truncate">${escaparHTML(plantilla.titulo)}</strong>
-            <span class="font-mono text-[11px] text-label shrink-0">${fechaTexto}</span>
-          </div>
-          <p class="text-[14px] leading-snug text-muted mt-1">${resaltarVariables(escaparHTML(recortar(sinFormato(plantilla.mensaje), 80)), "font-mono text-[12px] text-ink bg-surface-100 px-1 rounded")}</p>
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2.5 font-mono text-[11px]">
-            <span class="px-2 py-0.5 rounded-full border border-line text-ink">${escaparHTML(plantilla.hashtag)}</span>
-            ${plantilla.atajo ? `<span class="text-ink">${escaparHTML(plantilla.atajo)}</span>` : ""}
-            <span class="text-label">${plantilla.mensaje.length} car.</span>
-            ${plantilla.editadaEl ? `<span class="text-label">Editada ${new Date(plantilla.editadaEl).toLocaleDateString("es-PE")}</span>` : ""}
-          </div>
-          <div class="flex gap-5 mt-3 pt-3 border-t border-line font-mono text-[11px] uppercase tracking-label">
-            <button class="btn-editar text-ink hover:text-accent transition" data-id="${plantilla.id}">Editar</button>
-            <button class="btn-eliminar text-label hover:text-accent transition" data-id="${plantilla.id}">Eliminar</button>
-          </div>
-        </div>`;
+        ${elegida ? `<span class="absolute left-0 top-3 bottom-3 w-[3px] rounded-r bg-accent" aria-hidden="true"></span>` : ""}
+        <div class="flex items-baseline gap-3">
+          <strong class="text-[15px] font-semibold tracking-[-0.01em] truncate">${escaparHTML(plantilla.titulo)}</strong>
+          ${plantilla.atajo ? `<span class="font-mono text-[11px] text-label shrink-0">${escaparHTML(plantilla.atajo)}</span>` : ""}
+          <span class="ml-auto flex gap-3 shrink-0 text-[12px] lg:opacity-0 lg:group-hover:opacity-100 transition">
+            <button class="btn-editar text-muted hover:text-ink" data-id="${plantilla.id}">Editar</button>
+            <button class="btn-eliminar text-muted hover:text-accent" data-id="${plantilla.id}">Eliminar</button>
+          </span>
+        </div>
+        <p class="mt-1 text-[13px] leading-snug text-muted truncate">${resaltarVariables(escaparHTML(recortar(sinFormato(plantilla.mensaje), 120)), "text-ink")}</p>
+        <p class="mt-1.5 font-mono text-[11px] text-label">${escaparHTML(plantilla.hashtag)}</p>`;
       lista.appendChild(li);                   // 2. agrega un nodo por dato
     });
   }
@@ -124,21 +114,31 @@ export function render() {
     new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });   // hora "de envío" de la burbuja
 }
 
+// Estadísticas = filtros: total + un chip por hashtag con su conteo (clic = filtrar por ese hashtag)
 function renderStats() {
   const total = state.plantillas.length;
-  const porTag = contarPorHashtag(state.plantillas);
-  const etiquetas = Object.entries(porTag)
-    .map(([hashtag, cantidad]) =>
-      `<span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-line">${escaparHTML(hashtag)} <span class="text-label">${cantidad}</span></span>`)
-    .join("");
+  const porTag = contarPorHashtag(state.plantillas);       // función pura: { "#ventas": 2, ... }
   const top = hashtagMasUsado(porTag);
-  document.getElementById("panel-stats").innerHTML = `
-    <div class="flex items-center gap-2 flex-wrap">
-      <span class="text-[15px] font-semibold tracking-[-0.01em] mr-1">${total} ${total === 1 ? "plantilla" : "plantillas"}</span>
-      ${etiquetas}
-    </div>
-    ${top ? `<p class="font-mono text-[11px] uppercase tracking-label text-label mt-2.5">Más usado · <span class="text-ink normal-case tracking-normal">${escaparHTML(top)}</span></p>` : ""}`;
+  const filtro = (state.filtro ?? "").toLowerCase();
+  const chip = (activo) => `px-3 py-1 rounded-full text-[12px] border transition ${activo ? "bg-ink text-white border-ink" : "bg-surface text-ink border-line hover:border-ink"}`;
+  document.getElementById("panel-stats").innerHTML = total === 0 ? "" : `
+    <div class="flex flex-wrap items-center gap-2">
+      <button class="${chip(filtro === "")}" data-hashtag="">Todas <span class="opacity-60">${total}</span></button>
+      ${Object.entries(porTag).map(([hashtag, cantidad]) => `
+        <button class="${chip(filtro === hashtag.toLowerCase())}" data-hashtag="${escaparHTML(hashtag)}" ${hashtag === top ? 'title="El más usado"' : ""}>
+          ${escaparHTML(hashtag)} <span class="opacity-60">${cantidad}</span>${hashtag === top ? ' <span class="text-accent">•</span>' : ""}
+        </button>`).join("")}
+    </div>`;
 }
+
+// Clic en un chip → ese hashtag pasa a ser el filtro (delegación: un solo listener para todos)
+document.getElementById("panel-stats").addEventListener("click", function (evento) {
+  const chip = evento.target.closest("[data-hashtag]");
+  if (!chip) return;
+  state.filtro = chip.dataset.hashtag;
+  document.getElementById("buscador").value = state.filtro;
+  render();
+});
 
 function renderSelector() {
   const elegido = selector.value;                 // recuerda cuál estaba elegido antes de redibujar
@@ -188,6 +188,28 @@ function eliminarPlantilla(id) {
   });
 }
 
+// El formulario vive plegado: se abre con "+ Nueva" o "Editar" y se cierra al guardar o cancelar
+const panelForm = document.getElementById("panel-form");
+
+function abrirFormulario() {
+  panelForm.classList.remove("hidden");
+  inputTitulo.focus();
+}
+
+function cerrarFormulario() {
+  form.reset();
+  mostrarErrorForm("");
+  [inputTitulo, inputMensaje].forEach(input => marcarError(input, false));
+  state.editandoId = null;
+  modoEdicion(false);
+  panelForm.classList.add("hidden");
+}
+
+document.getElementById("btn-nueva").addEventListener("click", function () {
+  cerrarFormulario();          // por si estaba editando otra
+  abrirFormulario();
+});
+
 function cargarEnFormulario(id) {
   const plantilla = state.plantillas.find(plantilla => plantilla.id === id);
   inputTitulo.value = plantilla.titulo;
@@ -195,25 +217,33 @@ function cargarEnFormulario(id) {
   inputHashtag.value = plantilla.hashtag;
   state.editandoId = id;          // recordamos que estamos editando, no creando
   modoEdicion(true);
+  abrirFormulario();
+  panelForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function modoEdicion(activo) {
   btnGuardar.textContent = activo ? "Guardar cambios" : "Agregar plantilla";
-  btnCancelar.classList.toggle("hidden", !activo);
+  document.getElementById("titulo-form").textContent = activo ? "Editar plantilla" : "Nueva plantilla";
 }
 
 lista.addEventListener("click", function (evento) {
   const id = evento.target.dataset.id;                        // lee el data-id
-  if (evento.target.classList.contains("btn-eliminar")) eliminarPlantilla(id);
-  if (evento.target.classList.contains("btn-editar"))   cargarEnFormulario(id);
+  if (evento.target.classList.contains("btn-eliminar")) return eliminarPlantilla(id);
+  if (evento.target.classList.contains("btn-editar"))   return cargarEnFormulario(id);
+  const fila = evento.target.closest("li[data-id]");          // clic en cualquier otra parte de la fila
+  if (fila) elegirPlantilla(fila.dataset.id, true);
 });
 
-btnCancelar.addEventListener("click", function () {
-  form.reset();
-  mostrarErrorForm("");
-  state.editandoId = null;
-  modoEdicion(false);
-});
+// Pone una plantilla en el panel "Usar" y redibuja para marcarla en la lista
+function elegirPlantilla(id, llevarAlPanel = false) {
+  selector.value = id;
+  render();
+  if (llevarAlPanel && innerWidth < 1024) {                   // en celular el panel está abajo: baja hasta él
+    document.getElementById("generador").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+btnCancelar.addEventListener("click", cerrarFormulario);
 
 // ===== Formulario: crear o actualizar =====
 const errorForm = document.getElementById("error-form");
@@ -246,17 +276,18 @@ form.addEventListener("submit", function (evento) {
   }
   mostrarErrorForm("");
 
+  let idGuardada = state.editandoId;
   if (state.editandoId) {
     state.plantillas = state.plantillas.map(plantilla =>     // actualiza solo esa, sin mutar
       plantilla.id === state.editandoId ? { ...plantilla, titulo: tituloTexto, mensaje: mensajeTexto, hashtag: normalizarHashtag(inputHashtag.value), editadaEl: new Date() } : plantilla
     );
-    state.editandoId = null;
-    modoEdicion(false);
   } else {
     agregarPlantilla(tituloTexto, mensajeTexto, normalizarHashtag(inputHashtag.value));
+    idGuardada = state.plantillas.at(-1).id;                 // la recién creada es la última del array
   }
+  cerrarFormulario();
   render();
-  form.reset();
+  elegirPlantilla(idGuardada);                                // queda lista en el panel "Usar"
 });
 
 // ===== Buscador =====
@@ -293,14 +324,14 @@ function renderCamposVariables() {
   const variables = plantilla ? extraerVariables(plantilla.mensaje) : [];
 
   camposVariables.innerHTML = variables.length === 0
-    ? `<p class="px-1 text-[13px] text-muted">${plantilla ? "Esta plantilla no tiene variables." : ""}</p>`
-    : `<div class="bg-surface rounded-card border border-line divide-y divide-line">
+    ? `<p class="text-[13px] text-muted">${plantilla ? "Esta plantilla no tiene datos por completar." : "Crea o elige una plantilla."}</p>`
+    : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
         ${variables.map(variable => `
-          <label class="flex items-center gap-3 px-4 py-3">
-            <span class="text-[15px] w-28 shrink-0 truncate">${escaparHTML(etiqueta(variable))}</span>
+          <label class="grid gap-1 min-w-0">
+            <span class="text-[12px] text-muted">${escaparHTML(etiqueta(variable))}</span>
             <input type="text" data-variable="${escaparHTML(variable)}" value="${escaparHTML(state.valores[variable] ?? "")}"
-                   placeholder="{${escaparHTML(variable)}}" autocomplete="off"
-                   class="celda-input flex-1 min-w-0 text-[15px] text-right placeholder:text-label">
+                   placeholder="${escaparHTML(etiqueta(variable))}" autocomplete="off"
+                   class="w-full min-w-0 px-3 py-2 rounded-lg border border-line text-[14px] placeholder:text-label outline-none focus:border-ink transition">
           </label>`).join("")}
       </div>`;
 
@@ -316,7 +347,7 @@ function actualizarVistaPrevia() {
   const contador = document.getElementById("contador-final");
   if (!plantilla) {                                             // aún no hay plantillas
     mensajeActual = "";
-    salida.textContent = "Primero crea una plantilla.";
+    salida.textContent = "Aquí verás el mensaje listo para enviar.";
     contador.textContent = "";
     return;
   }
@@ -337,7 +368,7 @@ camposVariables.addEventListener("input", function (evento) {
   actualizarVistaPrevia();
 });
 
-selector.addEventListener("change", renderCamposVariables);
+selector.addEventListener("change", () => render());   // redibuja para marcar la elegida en la lista
 document.getElementById("btn-generar").addEventListener("click", actualizarVistaPrevia);
 
 const btnCopiar = document.getElementById("btn-copiar");
